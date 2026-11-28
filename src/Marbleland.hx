@@ -42,7 +42,8 @@ class Marbleland {
 
 		for (missionData in claJson) {
 			// filter
-			if (missionData.datablockCompatibility != "pq") // lets allow playing ONLY pq levels in this port, the rest of the levels, just play the other game
+			if (missionData.datablockCompatibility != "pq"
+				&& missionData.datablockCompatibility != "mbu") // lets allow playing ONLY pq/mbu levels in this port, the rest of the levels, just play the other game
 				continue;
 
 			if (missionData.hasCustomCode)
