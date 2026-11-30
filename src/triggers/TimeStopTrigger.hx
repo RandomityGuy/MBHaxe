@@ -13,4 +13,9 @@ class TimeStopTrigger extends Trigger {
 		if (this.level.timeStopTriggerCount < 0)
 			this.level.timeStopTriggerCount = 0;
 	}
+
+	override function reset() {
+		super.reset();
+		this.level.timeStopTriggerCount = 0;
+	}
 }
