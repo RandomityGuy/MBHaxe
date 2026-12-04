@@ -34,6 +34,9 @@ final marbleAttributesRegEx = ~/setMarbleAttributes\("(\w+)",\s*(.+?)\);/g;
 final activatePackageRegEx = ~/activatePackage\((.+?)\);/g;
 final materialPropertyRegEx = ~/new MaterialProperty *\( *(.+?) *\)\s*{\s*((?:\w+ *= *-?(\d|\.)+;\s*)*)}/gi;
 final addMaterialMappingRegEx = ~/addMaterialMapping *\( *"(.+?)" *, *(.+?) *\)/gi;
+final customMaterialRegEx = ~/@pqmaterial (\w+) ((?:\S+:(?:\S| )+)\s*)*/gi;
+final customFrictionRegEx = ~/@physmaterial (\w+) ((?:\S+:(?:\S| )+)\s*)*/gi;
+final attributePragmaFieldRegEx = ~/(\w+):(?:"([^"]*)"|(\S+))/gi;
 
 class MisParser {
 	var text:String;
@@ -114,7 +117,18 @@ class MisParser {
 			startText = addMaterialMappingRegEx.matchedRight();
 		}
 
+		var customFrictions = parseAttributePragmas(customFrictionRegEx, outsideText);
+		for (materialName => materialProps in customFrictions) {
+			var friction = materialProps.get("friction") != null ? MisParser.parseNumber(materialProps.get("friction")) : 1.0;
+			var restitution = materialProps.get("restitution") != null ? MisParser.parseNumber(materialProps.get("restitution")) : 1.0;
+			var force = materialProps.get("force") != null ? MisParser.parseNumber(materialProps.get("force")) : 0.0;
+			materialMappings.set(materialName.toLowerCase(), {friction: friction, restitution: restitution, force: force});
+		}
+
 		DifBuilder.setCustomMaterialDefinitions(materialMappings);
+
+		var customShaders = parseAttributePragmas(customMaterialRegEx, outsideText);
+		DifBuilder.setCustomShaderDefinitions(customShaders);
 
 		while (activatePackageRegEx.match(startText)) {
 			activatedPackages.push(this.resolveExpression(activatePackageRegEx.matched(1)).toLowerCase());
@@ -363,6 +377,29 @@ class MisParser {
 			obj.markers.sort((a, b) -> cast MisParser.parseNumber(a.seqnum) - MisParser.parseNumber(b.seqnum));
 			return obj;
 		}
+	}
+
+	function parseAttributePragmas(regex:EReg, text:String):Map<String, Map<String, String>> {
+		var mats = new Map<String, Map<String, String>>();
+		while (regex.match(text)) {
+			var materialName = regex.matched(1);
+			var materialFields = regex.matched(2);
+
+			var matObj = new Map<String, String>();
+
+			// Split the fields
+			while (attributePragmaFieldRegEx.match(materialFields)) {
+				var fieldName = attributePragmaFieldRegEx.matched(1);
+				var fieldValue = attributePragmaFieldRegEx.matched(2) ?? attributePragmaFieldRegEx.matched(3);
+				matObj.set(fieldName, fieldValue);
+				materialFields = attributePragmaFieldRegEx.matchedRight();
+			}
+
+			mats.set(materialName, matObj);
+
+			text = regex.matchedRight();
+		}
+		return mats;
 	}
 
 	static final knownEngineConstants:Map<String, Int> = [

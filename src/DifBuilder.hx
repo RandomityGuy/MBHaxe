@@ -1,5 +1,6 @@
 package src;
 
+import mis.MisParser;
 import dif.Surface;
 import shaders.PQMaterial;
 import h3d.scene.MultiMaterial;
@@ -307,6 +308,8 @@ class DifBuilder {
 		?force:Float
 	}> = [];
 
+	static var customShaderDict:Map<String, Map<String, String>> = [];
+
 	public static function createPhongMaterial(onFinish:hxsl.Shader->Void, baseTexture:String, normalTexture:String, shininess:Float, specularColor:Vector,
 			uvScaleFactor:Float = 1) {
 		var worker = new ResourceLoaderWorker(() -> {
@@ -324,6 +327,25 @@ class DifBuilder {
 		});
 		worker.loadFile(ResourceLoader.resolveTexture('data/interiors_mbu/${baseTexture}'));
 		worker.loadFile('shaders/tex/${normalTexture}');
+		worker.run();
+	}
+
+	static function createDefaultMaterial(onFinish:hxsl.Shader->Void, baseTexture:String, normalTexture:String, shininess:Float, specularColor:Vector,
+			uvScaleFactor:Float = 1) {
+		var worker = new ResourceLoaderWorker(() -> {
+			var diffuseTex = ResourceLoader.getTexture(ResourceLoader.resolveTexture(baseTexture)).resource;
+			diffuseTex.wrap = Repeat;
+			diffuseTex.mipMap = Nearest;
+			// diffuseTex.filter = Linear;
+			var normalTex = ResourceLoader.getTexture(normalTexture).resource;
+			normalTex.wrap = Repeat;
+			normalTex.mipMap = Nearest;
+			var shader = new PhongMaterial(diffuseTex, normalTex, shininess, specularColor, MarbleGame.instance.world.ambient,
+				MarbleGame.instance.world.dirLight, MarbleGame.instance.world.dirLightDir, uvScaleFactor);
+			onFinish(shader);
+		});
+		worker.loadFile(ResourceLoader.resolveTexture(baseTexture));
+		worker.loadFile(normalTexture);
 		worker.run();
 	}
 
@@ -345,8 +367,30 @@ class DifBuilder {
 		});
 		worker.loadFile(ResourceLoader.resolveTexture('data/interiors_mbu/${baseTexture}'));
 		worker.loadFile('shaders/tex/noise${noiseSuffix}.jpg');
-		worker.loadFile('shaders/tex/tile_mbu.spec.jpg');
 		worker.loadFile('shaders/tex/tile_mbu.normal.png');
+		worker.run();
+	}
+
+	static function createNoiseTileMaterialCustom(onFinish:hxsl.Shader->Void, baseTexture:String, normalMap:String, noiseTexture:String, shininess:Float,
+			specular:Vector, uvScale:Float = 1.0) {
+		var worker = new ResourceLoaderWorker(() -> {
+			var diffuseTex = ResourceLoader.getTexture(baseTexture).resource;
+			diffuseTex.wrap = Repeat;
+			diffuseTex.mipMap = Linear;
+			diffuseTex.filter = Linear;
+			var normalTex = ResourceLoader.getTexture(normalMap).resource;
+			normalTex.wrap = Repeat;
+			normalTex.mipMap = Nearest;
+			var noiseTex = ResourceLoader.getTexture(noiseTexture).resource;
+			noiseTex.wrap = Repeat;
+			noiseTex.mipMap = None;
+			var shader = new NoiseTileMaterial(diffuseTex, normalTex, noiseTex, shininess, specular, MarbleGame.instance.world.ambient,
+				MarbleGame.instance.world.dirLight, MarbleGame.instance.world.dirLightDir, uvScale);
+			onFinish(shader);
+		});
+		worker.loadFile(baseTexture);
+		worker.loadFile(noiseTexture);
+		worker.loadFile(normalMap);
 		worker.run();
 	}
 
@@ -361,6 +405,20 @@ class DifBuilder {
 		});
 		worker.loadFile(ResourceLoader.resolveTexture('data/interiors_mbu/${baseTexture}'));
 		worker.loadFile('shaders/tex/${normalTexture}');
+		worker.run();
+	}
+
+	static function createNormalMapMaterialCustom(onFinish:hxsl.Shader->Void, baseTexture:String, normalTexture:String) {
+		var worker = new ResourceLoaderWorker(() -> {
+			var diffuseTex = ResourceLoader.getTexture(baseTexture).resource;
+			var normalTex = ResourceLoader.getTexture(normalTexture).resource;
+			normalTex.wrap = Repeat;
+			var shader = new NormalMaterial(diffuseTex, normalTex, MarbleGame.instance.world.ambient, MarbleGame.instance.world.dirLight,
+				MarbleGame.instance.world.dirLightDir);
+			onFinish(shader);
+		});
+		worker.loadFile(baseTexture);
+		worker.loadFile(normalTexture);
 		worker.run();
 	}
 
@@ -388,6 +446,24 @@ class DifBuilder {
 		worker.run();
 	}
 
+	public static function createPQMaterialCustom(onFinish:hxsl.Shader->Void, diffusePath:String, normalPath:String, specularPath:String, shininess:Float,
+			secondaryFactor:Float = 1) {
+		var worker = new ResourceLoaderWorker(() -> {
+			var diffuseTex = ResourceLoader.getTexture(ResourceLoader.resolveTexture(diffusePath)).resource;
+			var normalTex = ResourceLoader.getTexture(normalPath).resource;
+			normalTex.wrap = Repeat;
+			var specularTex = ResourceLoader.getTexture(specularPath).resource;
+			specularTex.wrap = Repeat;
+			var shader = new PQMaterial(diffuseTex, normalTex, shininess, specularTex, MarbleGame.instance.world.ambient, MarbleGame.instance.world.dirLight,
+				MarbleGame.instance.world.dirLightDir, secondaryFactor);
+			onFinish(shader);
+		});
+		worker.loadFile(ResourceLoader.resolveTexture(diffusePath));
+		worker.loadFile(normalPath);
+		worker.loadFile(specularPath);
+		worker.run();
+	}
+
 	public static function createSkyboxIceMaterial(onFinish:hxsl.Shader->Void, diffusePath:String, normalPath:String, specularPath:String, reflectivity:Float,
 			textureScale:Vector) {
 		var worker = new ResourceLoaderWorker(() -> {
@@ -407,8 +483,70 @@ class DifBuilder {
 		worker.run();
 	}
 
+	public static function createSkyboxIceMaterialCustuom(onFinish:hxsl.Shader->Void, diffusePath:String, normalPath:String, specularPath:String,
+			shininess:Float, reflectivity:Float, textureScale:Vector) {
+		var worker = new ResourceLoaderWorker(() -> {
+			var diffuseTex = ResourceLoader.getTexture(ResourceLoader.resolveTexture(diffusePath)).resource;
+			diffuseTex.wrap = Repeat;
+			var normalTex = ResourceLoader.getTexture(normalPath).resource;
+			normalTex.wrap = Repeat;
+			var specularTex = ResourceLoader.getTexture(specularPath).resource;
+			specularTex.wrap = Repeat;
+			var shader = new shaders.SkyboxIce(diffuseTex, normalTex, specularTex, MarbleGame.instance.world.sky.cubemap, shininess, reflectivity,
+				MarbleGame.instance.world.ambient, MarbleGame.instance.world.dirLight, MarbleGame.instance.world.dirLightDir, textureScale);
+			onFinish(shader);
+		});
+		worker.loadFile(ResourceLoader.resolveTexture(diffusePath));
+		worker.loadFile(normalPath);
+		worker.loadFile(specularPath);
+		worker.run();
+	}
+
 	public static function setCustomMaterialDefinitions(materials:Map<String, {friction:Float, restitution:Float, ?force:Float}>) {
 		customMaterialDict = materials;
+	}
+
+	public static function setCustomShaderDefinitions(materials:Map<String, Map<String, String>>) {
+		customShaderDict = materials;
+	}
+
+	static function buildShaderMaterial(materialDef:Map<String, String>, onFinish:hxsl.Shader->Void) {
+		if (materialDef.exists("type")) {
+			var materialType = materialDef.get("type");
+			switch (materialType) {
+				case "DefaultMaterial":
+					createDefaultMaterial(onFinish, materialDef.get("diffuse") ?? "data/shaders/defaultdiffuse.png",
+						materialDef.get("normal") ?? "data/shaders/defaultnormal.png",
+						materialDef.exists("shininess") ? MisParser.parseNumber(materialDef.get("shininess")) : 0.0,
+						materialDef.exists("specular") ? MisParser.parseVector4(materialDef.get("specular")) : new Vector(),
+						materialDef.exists("uvScale") ? MisParser.parseNumber(materialDef.get("uvScale")) : 1.0);
+				case "NoiseTileMaterial":
+					createNoiseTileMaterialCustom(onFinish, materialDef.get("diffuse") ?? "data/shaders/defaultdiffuse.png",
+						materialDef.get("normal") ?? 'data/shaders/tex/tile_mbu.normal.png', materialDef.get("noise") ?? 'data/shaders/tex/noise.jpg',
+						materialDef.exists("shininess") ? MisParser.parseNumber(materialDef.get("shininess")) : 0.0,
+						materialDef.exists("specular") ? MisParser.parseVector4(materialDef.get("specular")) : new Vector(),
+						materialDef.exists("uvScale") ? MisParser.parseNumber(materialDef.get("uvScale")) : 1.0);
+				case "NormalMapMaterial":
+					createNormalMapMaterialCustom(onFinish, materialDef.get("diffuse") ?? "data/shaders/defaultdiffuse.png",
+						materialDef.get("normal") ?? "data/shaders/defaultnormal.png");
+				case "PQMaterial":
+					createPQMaterialCustom(onFinish, materialDef.get("diffuse") ?? "data/shaders/defaultdiffuse.png",
+						materialDef.get("normal") ?? "data/shaders/defaultnormal.png", materialDef.get("specular") ?? "data/shaders/defaultspec.png",
+						materialDef.exists("shininess") ? MisParser.parseNumber(materialDef.get("shininess")) : 9.0,
+						materialDef.exists("secondaryFactor") ? MisParser.parseNumber(materialDef.get("secondaryFactor")) : 1.0);
+				case "SkyboxIce":
+					createSkyboxIceMaterialCustuom(onFinish, materialDef.get("diffuse") ?? "data/shaders/defaultdiffuse.png",
+						materialDef.get("normal") ?? "data/shaders/defaultnormal.png", materialDef.get("specular") ?? "data/shaders/defaultspec.png",
+						materialDef.exists("shininess") ? MisParser.parseNumber(materialDef.get("shininess")) : 20.0,
+						materialDef.exists("reflectivity") ? MisParser.parseNumber(materialDef.get("reflectivity")) : 0.5,
+						materialDef.exists("textureScale") ? MisParser.parseVector3(materialDef.get("textureScale")) : new Vector(1, 1, 1));
+				default:
+					return false;
+			}
+			return true;
+		} else {
+			return false;
+		}
 	}
 
 	static function collisionFanFromSurface(surface:Surface) {
@@ -814,6 +952,23 @@ class DifBuilder {
 									});
 								});
 								prim.addTangents();
+							} else if (customShaderDict.exists(exactName)) {
+								var shaderDef = customShaderDict.get(exactName);
+								shaderWorker.addTask(fwd -> {
+									if (buildShaderMaterial(shaderDef, (shad) -> {
+										material.mainPass.removeShader(material.textureShader);
+										material.mainPass.addShader(shad);
+										var thisprops:Dynamic = material.getDefaultProps();
+										thisprops.light = false; // We will calculate our own lighting
+										material.props = thisprops;
+										material.shadows = false;
+										material.receiveShadows = false;
+										fwd();
+									})) {
+										material.shadows = false;
+										material.receiveShadows = false;
+									}
+								});
 							} else {
 								var dir = Path.directory(texture.name);
 								var base = Path.withoutExtension(Path.withoutDirectory(texture.name));
