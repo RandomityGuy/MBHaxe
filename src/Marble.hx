@@ -788,6 +788,8 @@ class Marble extends GameObject {
 			this._gravity = MisParser.parseNumber(attribs.get("gravity"));
 		if (attribs.exists("airaccel"))
 			this._airAccel = MisParser.parseNumber(attribs.get("airaccel"));
+		if (attribs.exists("airacceleration"))
+			this._airAccel = MisParser.parseNumber(attribs.get("airacceleration"));
 		if (attribs.exists("maxdotslide"))
 			this._maxDotSlide = MisParser.parseNumber(attribs.get("maxdotslide"));
 		if (attribs.exists("minbouncevel"))
