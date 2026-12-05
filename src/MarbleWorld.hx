@@ -1081,13 +1081,7 @@ class MarbleWorld extends Scheduler {
 			var particleData = new ParticleData();
 			particleData.identifier = element.emitter.toLowerCase() + "_particle";
 			particleData.texture = ResourceLoader.getResource("data/" + em.particleOptions.texture, ResourceLoader.getTexture, this.textureResources);
-			if (element.fields.exists("path") || element.fields.exists("parent")) {
-				// Particle emitter moves on path
-				var go = new GameObject(this.scene);
-				go.initPathAndParent(element, this);
-				this.particleManager.createEmitter(em, particleData, pos, () -> go.getAbsPos().getPosition());
-			} else
-				this.particleManager.createEmitter(em, particleData, pos);
+			this.particleManager.createEmitter(em, particleData, pos);
 			onFinish();
 		});
 		loader.loadFile("data/" + em.particleOptions.texture);
