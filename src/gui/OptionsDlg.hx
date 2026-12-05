@@ -17,6 +17,7 @@ import h3d.Vector;
 import src.ResourceLoader;
 import src.Util;
 import src.Settings;
+import src.LocalLevelLoader;
 
 class OptionsDlg extends GuiControl {
 	var musicSliderFunc:(dt:Float, mouseState:MouseState) -> Void;
@@ -106,6 +107,7 @@ class OptionsDlg extends GuiControl {
 				MarbleGame.canvas.setContent(new MainMenuGui());
 			else
 				MarbleGame.canvas.popDialog(this);
+			LocalLevelLoader.notifyExitLevel();
 		}
 		window.addChild(homeBtn);
 
