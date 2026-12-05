@@ -118,7 +118,10 @@ class OptionsListGui extends GuiImage {
 				MarbleGame.instance.showPauseUI();
 			}
 		else
-			backButton.pressedAction = (e) -> MarbleGame.canvas.setContent(new MainMenuGui());
+			backButton.pressedAction = (e) -> {
+				MarbleGame.canvas.setContent(new MainMenuGui());
+				LocalLevelLoader.notifyExitLevel();
+			}
 		bottomBar.addChild(backButton);
 	}
 

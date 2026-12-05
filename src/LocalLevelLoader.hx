@@ -10,6 +10,8 @@ import src.MarbleGame;
 import src.Console;
 import src.DifBuilder;
 import src.Settings;
+import gui.Canvas;
+import gui.OptionsListGui;
 
 class LocalLevelLoader {
 	public static var currentLocalPath:String = null;
@@ -153,6 +155,9 @@ class LocalLevelLoader {
 							}
 						}
 					}
+				case "options" {
+					MarbleGame.canvas.setContent(new OptionsListGui());
+				}
 			}
 		}
 
