@@ -1,5 +1,6 @@
 package src;
 
+import src.ParticleSystem.ParticleEmitterOptions;
 import modes.GameMode.ScoreType;
 import haxe.Int64;
 import src.Http.HttpRequest;
@@ -58,6 +59,7 @@ class Mission {
 	#end
 	public var marbleAttributes:Map<String, String>;
 	public var activatedPackages = [];
+	public var customParticles:Map<String, ParticleEmitterOptions> = [];
 
 	var next:Mission;
 
@@ -91,6 +93,7 @@ class Mission {
 		root = contents.root;
 		activatedPackages = contents.activatedPackages;
 		marbleAttributes = contents.marbleAttributes;
+		customParticles = contents.customParticles;
 
 		function scanMission(simGroup:MissionElementSimGroup) {
 			for (element in simGroup.elements) {
