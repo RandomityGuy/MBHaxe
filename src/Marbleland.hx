@@ -41,15 +41,20 @@ class Marbleland {
 		var claJson:Array<Dynamic> = Json.parse(s);
 
 		for (missionData in claJson) {
-			// filter
-			if (missionData.datablockCompatibility != "pq"
-				&& missionData.datablockCompatibility != "mbu") // lets allow playing ONLY pq/mbu levels in this port, the rest of the levels, just play the other game
-				continue;
+			var isMultiplayer = missionData.gameType == 'multi';
+			var gameMode:String = missionData.gameMode;
+
+			if (gameMode == null || gameMode == "null" || gameMode == "") {
+				// filter
+				if (!isMultiplayer // Allow multiplayer levels from any game though, since we do not support multiplayer in this port, so we can play them in singleplayer
+					&& missionData.datablockCompatibility != "pq"
+					&& missionData.datablockCompatibility != "mbu") // lets allow playing ONLY pq/mbu levels in this port, the rest of the levels, just play the other game
+					continue;
+			} // Else we have an interesting PQ supported game mode
 
 			if (missionData.hasCustomCode)
 				continue;
 
-			var gameMode:String = missionData.gameMode;
 			if (gameMode != null) {
 				gameMode = gameMode.toLowerCase();
 				// filter out only the compatible game modes
