@@ -4536,6 +4536,14 @@ class Marble extends GameObject {
 		this.setPosition(x, y, z);
 	}
 
+	public function setMarbleRadius(radius:Float) {
+		this._radius = radius;
+		if (this.collider != null)
+			this.collider.radius = radius;
+		if (this.marbleDts != null)
+			this.marbleDts.setScale(radius / this._dtsRadius);
+	}
+
 	public inline function getConnectionId() {
 		if (this.connection == null) {
 			return Net.isHost ? 0 : Net.clientId;

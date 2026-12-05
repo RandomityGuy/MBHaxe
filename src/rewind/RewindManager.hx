@@ -390,8 +390,7 @@ class RewindManager {
 		var fpstates = rf.fadePlatformStates.copy();
 		var mmstates = rf.megaManPlatformStates.copy();
 		var tbstates = rf.toggleButtonStates.copy();
-		level.marble._radius = rf.marbleRadius;
-		level.marble.collider.radius = rf.marbleRadius;
+		level.marble.setMarbleRadius(rf.marbleRadius);
 		level.marble.movementTriggerCount = rf.movementTriggerCount;
 		level.marble.teleporterArmed = rf.teleporterArmed;
 		level.marble.teleporterSavedPosition = rf.teleporterSavedPosition.clone();
