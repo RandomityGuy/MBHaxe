@@ -1,5 +1,7 @@
 package src;
 
+import src.ParticleSystem.ParticleEmitterOptions;
+import src.ParticleSystem.ParticleEmitter;
 import src.DtsMeshCache;
 import net.NetPacket.ExplodableUpdatePacket;
 import net.TrapdoorPredictionStore;
@@ -110,6 +112,7 @@ import src.Mission;
 import src.TimeState;
 import gui.PlayGui;
 import src.ParticleSystem.ParticleManager;
+import src.ParticleSystem.ParticleData;
 import src.Util;
 import h3d.Quat;
 import shapes.PowerUp;
@@ -1177,8 +1180,7 @@ class MarbleWorld extends Scheduler {
 					resourceLoadFuncs.push(fwd -> this.addTSStatic(cast element, fwd));
 				case MissionElementType.ParticleEmitterNode:
 					resourceLoadFuncs.push(fwd -> {
-						this.addParticleEmitterNode(cast element);
-						fwd();
+						this.addParticleEmitterNode(cast element, fwd);
 					});
 				default:
 			}
@@ -1407,9 +1409,191 @@ class MarbleWorld extends Scheduler {
 		}, true);
 	}
 
-	public function addParticleEmitterNode(element:MissionElementParticleEmitterNode) {
+	public function addParticleEmitterNode(element:MissionElementParticleEmitterNode, onFinish:Void->Void) {
 		Console.warn("Unimplemented method addParticleEmitterNode");
 		// TODO THIS SHIT
+		var pos = MisParser.parseVector3(element.position);
+		pos.x = -pos.x;
+
+		var em:ParticleEmitterOptions = null;
+
+		switch (element.emitter.toLowerCase()) {
+			case "landmineemitter":
+				{
+					em = shapes.LandMine.landMineParticle.clone();
+					em.emitterLifetime = Math.POSITIVE_INFINITY;
+				}
+			case "snow1emitter":
+				{
+					em = {
+						ejectionPeriod: 5,
+						periodVariance: 0,
+						ejectionVelocity: 30,
+						velocityVariance: 20,
+						thetaMin: 90,
+						thetaMax: 90,
+						phiReferenceVel: 0,
+						phiVariance: 360,
+						ejectionOffset: 0,
+						inheritedVelFactor: 0.25,
+						ambientVelocity: new Vector(0, 0, 0),
+						emitterLifetime: Math.POSITIVE_INFINITY,
+						particleOptions: {
+							texture: "particles/spark.png",
+							dragCoefficient: 0.25,
+							blending: Alpha,
+							windCoefficient: 0.0,
+							gravityCoefficient: 2,
+							constantAcceleration: 0,
+							lifetimeVariance: 0,
+							lifetime: 6000,
+							spinSpeed: 5,
+							spinRandomMin: 0,
+							spinRandomMax: 2,
+							times: [0, 0.9, 1.0],
+							sizes: [0.5, 0.5, 1.0],
+							colors: [new Vector(1, 1, 1, 1.0), new Vector(1, 1, 1, 0.9), new Vector(1, 1, 1, 0.5)]
+						}
+					};
+				}
+			case "snow1gemitter":
+				{
+					em = {
+						ejectionPeriod: 15,
+						periodVariance: 0,
+						ejectionVelocity: 30,
+						velocityVariance: 20,
+						thetaMin: 0,
+						thetaMax: 180,
+						phiReferenceVel: 0,
+						phiVariance: 360,
+						ejectionOffset: 0,
+						inheritedVelFactor: 0.25,
+						ambientVelocity: new Vector(0, 0, 0),
+						emitterLifetime: Math.POSITIVE_INFINITY,
+						particleOptions: {
+							texture: "particles/spark.png",
+							dragCoefficient: 0.25,
+							blending: Alpha,
+							windCoefficient: 0.0,
+							gravityCoefficient: 0,
+							constantAcceleration: 0,
+							lifetimeVariance: 0,
+							lifetime: 6000,
+							spinSpeed: 5,
+							spinRandomMin: 0,
+							spinRandomMax: 2,
+							times: [0, 0.9, 1.0],
+							sizes: [0.5, 0.5, 1.0],
+							colors: [new Vector(1, 1, 1, 1.0), new Vector(1, 1, 1, 0.9), new Vector(1, 1, 1, 0.5)]
+						}
+					};
+				}
+			case "snow2emitter":
+				{
+					em = {
+						ejectionPeriod: 5,
+						periodVariance: 0,
+						ejectionVelocity: 30,
+						velocityVariance: 20,
+						thetaMin: 90,
+						thetaMax: 90,
+						phiReferenceVel: 0,
+						phiVariance: 360,
+						ejectionOffset: 0,
+						inheritedVelFactor: 0.25,
+						ambientVelocity: new Vector(0, 0, 0),
+						emitterLifetime: Math.POSITIVE_INFINITY,
+						particleOptions: {
+							texture: "particles/snow.png",
+							dragCoefficient: 0.25,
+							blending: Alpha,
+							windCoefficient: 0.0,
+							gravityCoefficient: 2,
+							constantAcceleration: 0,
+							lifetimeVariance: 0,
+							lifetime: 6000,
+							spinSpeed: 5,
+							spinRandomMin: 0,
+							spinRandomMax: 2,
+							times: [0, 0.9, 1.0],
+							sizes: [0.5, 0.5, 1.0],
+							colors: [new Vector(1, 1, 1, 1.0), new Vector(1, 1, 1, 0.9), new Vector(1, 1, 1, 0.5)]
+						}
+					};
+				}
+			case "marblesnoreemitter":
+				{
+					em = src.Marble.snoreParticleOptions.clone();
+				}
+			case "fireballitememitter":
+				{
+					em = {
+						ejectionPeriod: 200,
+						periodVariance: 60,
+						ejectionVelocity: 0.5,
+						velocityVariance: 0,
+						thetaMin: 120,
+						thetaMax: 160,
+						phiReferenceVel: 0,
+						phiVariance: 360,
+						ejectionOffset: 0.2,
+						inheritedVelFactor: 0.25,
+						ambientVelocity: new Vector(0, 0, 0),
+						emitterLifetime: Math.POSITIVE_INFINITY,
+						particleOptions: {
+							texture: "particles/fireball_5.png",
+							dragCoefficient: 2.546432,
+							blending: Add,
+							windCoefficient: 0.25,
+							gravityCoefficient: 0.05,
+							constantAcceleration: 0,
+							lifetimeVariance: 96,
+							lifetime: 2000,
+							spinSpeed: 1,
+							spinRandomMin: -50,
+							spinRandomMax: 0,
+							times: [0.1, 0.24, 0.88, 0.8],
+							sizes: [0, 0.28, 0.74, 1],
+							colors: [
+								new Vector(0.842520, 0.826772, 0.842520, 0.440945),
+								new Vector(0.779528, 0.811024, 0.881890, 1.000000),
+								new Vector(0.842520, 0.858268, 0.889764, 0.000000),
+								new Vector(0.889764, 0.905512, 0.976378, 0.000000)
+							]
+						}
+					};
+				}
+			case "cannonemitter":
+				{
+					em = shapes.Cannon.cannonVolumeOptions.clone();
+					em.emitterLifetime = Math.POSITIVE_INFINITY;
+				}
+			case "splash4emitter":
+				{
+					em = src.Marble.splash4ParticleOptions.clone();
+					em.emitterLifetime = Math.POSITIVE_INFINITY;
+				}
+			default:
+				Console.warn("Unknown particle emitter: " + element.emitter);
+				onFinish();
+				return;
+		}
+		var loader = new ResourceLoaderWorker(() -> {
+			var particleData = new ParticleData();
+			particleData.identifier = element.emitter.toLowerCase() + "_particle";
+			particleData.texture = ResourceLoader.getResource("data/" + em.particleOptions.texture, ResourceLoader.getTexture, this.textureResources);
+			if (element.fields.exists("path") || element.fields.exists("parent")) {
+				// Particle emitter moves on path
+				var go = new GameObject(this.scene);
+				go.initPathAndParent(element, this);
+				this.particleManager.createEmitter(em, particleData, pos, () -> go.getAbsPos().getPosition());
+			} else
+				this.particleManager.createEmitter(em, particleData, pos);
+			onFinish();
+		});
+		loader.loadFile("data/" + em.particleOptions.texture);
+		loader.run();
 	}
 
 	public function addInterior(obj:InteriorObject, onFinish:Void->Void) {

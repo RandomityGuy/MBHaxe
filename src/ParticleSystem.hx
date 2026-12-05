@@ -259,6 +259,27 @@ class ParticleEmitterOptions {
 	public var spawnOffset:Void->Vector = null;
 
 	public var particleOptions:ParticleOptions;
+
+	public function clone():ParticleEmitterOptions {
+		var clone:ParticleEmitterOptions = {
+			ejectionPeriod: ejectionPeriod,
+			particleOptions: particleOptions,
+			spawnOffset: spawnOffset,
+			ejectionOffset: ejectionOffset,
+			phiVariance: phiVariance,
+			phiReferenceVel: phiReferenceVel,
+			thetaMax: thetaMax,
+			thetaMin: thetaMin,
+			axis: axis,
+			inheritedVelFactor: inheritedVelFactor,
+			emitterLifetime: emitterLifetime,
+			velocityVariance: velocityVariance,
+			ejectionVelocity: ejectionVelocity,
+			ambientVelocity: ambientVelocity,
+			periodVariance: periodVariance
+		};
+		return clone;
+	}
 }
 
 @:publicFields
