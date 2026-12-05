@@ -1,5 +1,7 @@
 package src;
 
+import src.ParticleSystem.ParticleEmitterOptions;
+import src.ParticleSystem.ParticleEmitter;
 import net.NetPacket.ExplodableUpdatePacket;
 import net.TrapdoorPredictionStore;
 import shapes.Explodable;
@@ -94,6 +96,7 @@ import src.Mission;
 import src.TimeState;
 import gui.PlayGui;
 import src.ParticleSystem.ParticleManager;
+import src.ParticleSystem.ParticleData;
 import src.Util;
 import h3d.Quat;
 import shapes.PowerUp;
@@ -896,8 +899,7 @@ class MarbleWorld extends Scheduler {
 					resourceLoadFuncs.push(fwd -> this.addTSStatic(cast element, fwd));
 				case MissionElementType.ParticleEmitterNode:
 					resourceLoadFuncs.push(fwd -> {
-						this.addParticleEmitterNode(cast element);
-						fwd();
+						this.addParticleEmitterNode(cast element, fwd);
 					});
 				default:
 			}
@@ -1044,9 +1046,40 @@ class MarbleWorld extends Scheduler {
 		}, true);
 	}
 
-	public function addParticleEmitterNode(element:MissionElementParticleEmitterNode) {
+	public function addParticleEmitterNode(element:MissionElementParticleEmitterNode, onFinish:Void->Void) {
 		Console.warn("Unimplemented method addParticleEmitterNode");
 		// TODO THIS SHIT
+		var pos = MisParser.parseVector3(element.position);
+		pos.x = -pos.x;
+
+		var em:ParticleEmitterOptions = null;
+
+		switch (element.emitter.toLowerCase()) {
+			case "landmineemitter":
+				{
+					em = shapes.LandMine.landMineParticle.clone();
+					em.emitterLifetime = Math.POSITIVE_INFINITY;
+				}
+			default:
+				Console.warn("Unknown particle emitter: " + element.emitter);
+				onFinish();
+				return;
+		}
+		var loader = new ResourceLoaderWorker(() -> {
+			var particleData = new ParticleData();
+			particleData.identifier = element.emitter.toLowerCase() + "_particle";
+			particleData.texture = ResourceLoader.getResource("data/" + em.particleOptions.texture, ResourceLoader.getTexture, this.textureResources);
+			if (element.fields.exists("path") || element.fields.exists("parent")) {
+				// Particle emitter moves on path
+				var go = new GameObject(this.scene);
+				go.initPathAndParent(element, this);
+				this.particleManager.createEmitter(em, particleData, pos, () -> go.getAbsPos().getPosition());
+			} else
+				this.particleManager.createEmitter(em, particleData, pos);
+			onFinish();
+		});
+		loader.loadFile("data/" + em.particleOptions.texture);
+		loader.run();
 	}
 
 	public function addInterior(obj:InteriorObject, onFinish:Void->Void) {
