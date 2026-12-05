@@ -1047,8 +1047,6 @@ class MarbleWorld extends Scheduler {
 	}
 
 	public function addParticleEmitterNode(element:MissionElementParticleEmitterNode, onFinish:Void->Void) {
-		Console.warn("Unimplemented method addParticleEmitterNode");
-		// TODO THIS SHIT
 		var pos = MisParser.parseVector3(element.position);
 		pos.x = -pos.x;
 
@@ -1061,9 +1059,14 @@ class MarbleWorld extends Scheduler {
 					em.emitterLifetime = Math.POSITIVE_INFINITY;
 				}
 			default:
-				Console.warn("Unknown particle emitter: " + element.emitter);
-				onFinish();
-				return;
+				// Check if we have a custom emitter defined
+				if (this.mission.customParticles.exists(element.emitter.toLowerCase())) {
+					em = this.mission.customParticles.get(element.emitter.toLowerCase());
+				} else {
+					Console.warn("Unknown particle emitter: " + element.emitter);
+					onFinish();
+					return;
+				}
 		}
 		var loader = new ResourceLoaderWorker(() -> {
 			var particleData = new ParticleData();

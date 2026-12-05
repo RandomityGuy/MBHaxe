@@ -1,5 +1,6 @@
 package mis;
 
+import src.ParticleSystem.ParticleEmitterOptions;
 import src.DifBuilder;
 import Macros.MisParserMacros;
 import haxe.Exception;
@@ -35,6 +36,7 @@ final activatePackageRegEx = ~/activatePackage\((.+?)\);/g;
 final materialPropertyRegEx = ~/new MaterialProperty *\( *(.+?) *\)\s*{\s*((?:\w+ *= *-?(\d|\.)+;\s*)*)}/gi;
 final addMaterialMappingRegEx = ~/addMaterialMapping *\( *"(.+?)" *, *(.+?) *\)/gi;
 final customFrictionRegEx = ~/@physmaterial (\w+) ((?:\S+:(?:\S| )+)\s*)*/gi;
+final customParticleRegEx = ~/@particle (\w+) ((?:\S+:(?:\S| )+)\s*)*/gi;
 final attributePragmaFieldRegEx = ~/(\w+):(?:"([^"]*)"|(\S+))/gi;
 
 class MisParser {
@@ -127,10 +129,46 @@ class MisParser {
 
 		DifBuilder.setCustomMaterialDefinitions(materialMappings);
 
-		// while (activatePackageRegEx.match(startText)) {
-		// 	activatedPackages.push(this.resolveExpression(activatePackageRegEx.matched(1)));
-		// 	startText = marbleAttributesRegEx.matchedRight();
-		// }
+		var customParticles = parseAttributePragmas(customParticleRegEx, outsideText);
+		var customParticleOptions = new Map<String, ParticleEmitterOptions>();
+		for (datablockName => particleProps in customParticles) {
+			var particleOptions:ParticleEmitterOptions = {
+				ejectionPeriod: particleProps.exists("ejectionperiod") ? MisParser.parseNumber(particleProps.get("ejectionperiod")) : 100,
+				periodVariance: particleProps.exists("periodvariance") ? MisParser.parseNumber(particleProps.get("periodvariance")) : 0,
+				ambientVelocity: new Vector(0),
+				ejectionVelocity: particleProps.exists("ejectionvelocity") ? MisParser.parseNumber(particleProps.get("ejectionvelocity")) : 2,
+				velocityVariance: particleProps.exists("velocityvariance") ? MisParser.parseNumber(particleProps.get("velocityvariance")) : 1,
+				emitterLifetime: particleProps.exists("emitterlifetime") ? MisParser.parseNumber(particleProps.get("emitterlifetime")) : 1e8,
+				inheritedVelFactor: particleProps.exists("inheritedvelfactor") ? MisParser.parseNumber(particleProps.get("inheritedvelfactor")) : 0,
+				thetaMin: particleProps.exists("thetamin") ? MisParser.parseNumber(particleProps.get("thetamin")) : 0,
+				thetaMax: particleProps.exists("thetamax") ? MisParser.parseNumber(particleProps.get("thetamax")) : 90,
+				phiReferenceVel: particleProps.exists("phireferencevel") ? MisParser.parseNumber(particleProps.get("phireferencevel")) : 0,
+				phiVariance: particleProps.exists("phivariance") ? MisParser.parseNumber(particleProps.get("phivariance")) : 360,
+				ejectionOffset: particleProps.exists("ejectionoffset") ? MisParser.parseNumber(particleProps.get("ejectionoffset")) : 0,
+				particleOptions: {
+					texture: particleProps.exists("texture") ? particleProps.get("texture") : "particles/smoke.png",
+					blending: particleProps.exists("blending") ? (MisParser.parseBoolean("useinvalpha") ? Alpha : Add) : Add,
+					spinSpeed: particleProps.exists("spinspeed") ? MisParser.parseNumber(particleProps.get("spinspeed")) : 0,
+					spinRandomMin: particleProps.exists("spinrandommin") ? MisParser.parseNumber(particleProps.get("spinrandommin")) : 0,
+					spinRandomMax: particleProps.exists("spinrandommax") ? MisParser.parseNumber(particleProps.get("spinrandommax")) : 0,
+					lifetime: particleProps.exists("lifetime") ? MisParser.parseNumber(particleProps.get("lifetime")) : 1000,
+					lifetimeVariance: particleProps.exists("lifetimevariance") ? MisParser.parseNumber(particleProps.get("lifetimevariance")) : 0,
+					dragCoefficient: particleProps.exists("dragcoefficient") ? MisParser.parseNumber(particleProps.get("dragcoefficient")) : 0,
+					constantAcceleration: particleProps.exists("constantacceleration") ? MisParser.parseNumber(particleProps.get("constantacceleration")) : 0,
+					gravityCoefficient: particleProps.exists("gravitycoefficient") ? MisParser.parseNumber(particleProps.get("gravitycoefficient")) : 0,
+					windCoefficient: particleProps.exists("windcoefficient") ? MisParser.parseNumber(particleProps.get("windcoefficient")) : 1.0,
+					colors: particleProps.exists("colors") ? particleProps.get("colors").split(",").map(x -> MisParser.parseVector4(x)) : [
+						new Vector(1, 1, 1, 1),
+						new Vector(1, 1, 1, 1),
+						new Vector(1, 1, 1, 1),
+						new Vector(1, 1, 1, 1)
+					],
+					sizes: particleProps.exists("sizes") ? MisParser.parseNumberList(particleProps.get("sizes")) : [1, 1, 1, 1],
+					times: particleProps.exists("times") ? MisParser.parseNumberList(particleProps.get("times")) : [0, 1, 2, 2]
+				}
+			}
+			customParticleOptions.set(datablockName, particleOptions);
+		}
 
 		if (objectWriteBeginIndex != -1 && objectWriteEndIndex != -1) {
 			this.text = this.text.substring(objectWriteBeginIndex, objectWriteEndIndex);
@@ -183,6 +221,7 @@ class MisParser {
 		var mf = new MisFile();
 		mf.root = cast elements[0];
 		mf.marbleAttributes = marbleAttributes;
+		mf.customParticles = customParticleOptions;
 		return mf;
 	}
 
