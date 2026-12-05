@@ -303,7 +303,7 @@ class MissionElementTSStatic extends MissionElementBase {
 
 @:publicFields
 /** Represents a particle emitter. */
-class MissionElementParticleEmitterNode extends MissionElementBase implements IPlaceableElement {
+class MissionElementParticleEmitterNode extends MissionElementBase {
 	var position:String;
 	var rotation:String;
 	var scale:String;

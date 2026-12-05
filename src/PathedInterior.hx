@@ -20,6 +20,7 @@ import src.Util;
 import src.PathedInteriorMarker;
 import src.InteriorObject;
 import src.Resource;
+import triggers.Trigger;
 
 typedef PIState = {
 	var currentTime:Float;
