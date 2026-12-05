@@ -68,25 +68,69 @@ class PathedInterior extends InteriorObject {
 
 	var soundChannel:Channel;
 
-	public static function createFromSimGroup(simGroup:MissionElementSimGroup, level:MarbleWorld, onFinish:PathedInterior->Void) {
-		var interiorElement:MissionElementPathedInterior = cast simGroup.elements.filter((element) -> element._type == MissionElementType.PathedInterior)[0];
-		var difFile = level.mission.getDifPath(interiorElement.interiorresource);
-		if (difFile == null)
-			onFinish(null);
-		var pathedInterior = new PathedInterior();
-		pathedInterior.level = level;
-		pathedInterior.collisionWorld = level.collisionWorld;
+	public static function createFromSimGroup(simGroup:MissionElementSimGroup, level:MarbleWorld, onFinish:(Array<PathedInterior>, Array<Trigger>) -> Void) {
+		var interiorElements = simGroup.elements.filter((element) -> element._type == MissionElementType.PathedInterior);
+		if (interiorElements.length == 0) {
+			onFinish([], []);
+			return;
+		}
 
-		DifBuilder.loadDif(difFile, pathedInterior, () -> {
-			pathedInterior.identifier = difFile + interiorElement.interiorindex;
+		var piTriggers:Array<IPathedInteriorTrigger> = [];
 
-			pathedInterior.simGroup = simGroup;
-			pathedInterior.element = interiorElement;
-			level.interiors.push(pathedInterior);
-			pathedInterior.init(level, () -> {
-				onFinish(pathedInterior);
-			});
-		}, cast MisParser.parseNumber(interiorElement.interiorindex));
+		var triggers = simGroup.elements.filter((element) -> element._type == MissionElementType.Trigger);
+		for (triggerElement in triggers) {
+			var te:MissionElementTrigger = cast triggerElement;
+			if (te.datablock != null && te.datablock.toLowerCase() == "triggergotodelaytarget") {
+				piTriggers.push(new TriggerGotoDelayTarget(te, level));
+				continue;
+			}
+			if (te.datablock != null && te.datablock.toLowerCase() == "repetitivetriggergototarget") {
+				piTriggers.push(new RepetitiveTriggerGotoTarget(te, level));
+				continue;
+			}
+			if (te.targettime == null)
+				continue; // Not a pathed interior trigger
+			var trigger = new MustChangeTrigger(te, level);
+			piTriggers.push(trigger);
+		}
+
+		var createdInteriors:Array<PathedInterior> = [];
+		var completed = 0;
+
+		for (interiorElement in interiorElements) {
+			var piElement:MissionElementPathedInterior = cast interiorElement;
+			var difFile = level.mission.getDifPath(piElement.interiorresource);
+			if (difFile == null) {
+				completed += 1;
+				if (completed == interiorElements.length)
+					onFinish(createdInteriors, piTriggers.map(x -> cast x));
+				continue;
+			}
+			var pathedInterior = new PathedInterior();
+			pathedInterior.level = level;
+			pathedInterior.collisionWorld = level.collisionWorld;
+			pathedInterior.triggers = piTriggers.map(x -> cast x);
+
+			DifBuilder.loadDif(difFile, pathedInterior, () -> {
+				pathedInterior.identifier = difFile + piElement.interiorindex;
+
+				pathedInterior.simGroup = simGroup;
+				pathedInterior.element = piElement;
+				level.interiors.push(pathedInterior);
+				pathedInterior.init(level, () -> {
+					createdInteriors.push(pathedInterior);
+					completed += 1;
+					if (completed == interiorElements.length)
+						onFinish(createdInteriors, piTriggers.map(x -> cast x));
+				});
+			}, cast MisParser.parseNumber(piElement.interiorindex));
+		}
+
+		for (trigger in piTriggers) {
+			for (interior in createdInteriors) {
+				trigger.addInterior(interior);
+			}
+		}
 	}
 
 	public function new() {
@@ -137,23 +181,6 @@ class PathedInterior extends InteriorObject {
 		});
 
 		this.computeDuration();
-
-		var triggers = this.simGroup.elements.filter((element) -> element._type == MissionElementType.Trigger);
-		for (triggerElement in triggers) {
-			var te:MissionElementTrigger = cast triggerElement;
-			if (te.datablock != null && te.datablock.toLowerCase() == "triggergotodelaytarget") {
-				this.triggers.push(new TriggerGotoDelayTarget(te, cast this));
-				continue;
-			}
-			if (te.datablock != null && te.datablock.toLowerCase() == "repetitivetriggergototarget") {
-				this.triggers.push(new RepetitiveTriggerGotoTarget(te, cast this));
-				continue;
-			}
-			if (te.targettime == null)
-				continue; // Not a pathed interior trigger
-			var trigger = new MustChangeTrigger(te, cast this);
-			this.triggers.push(trigger);
-		}
 
 		if (this.element.datablock.toLowerCase() == "pathedmovingblock") {
 			ResourceLoader.load("sound/movingblockloop.wav").entry.load(() -> {

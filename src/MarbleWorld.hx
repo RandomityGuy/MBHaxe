@@ -1124,28 +1124,37 @@ class MarbleWorld extends Scheduler {
 		if (simGroup.elements.filter((element) -> element._type == MissionElementType.PathedInterior).length != 0) {
 			// Create the pathed interior
 			resourceLoadFuncs.push(fwd -> {
-				src.PathedInterior.createFromSimGroup(simGroup, cast this, pathedInterior -> {
-					this.addPathedInterior(pathedInterior, () -> {
-						if (pathedInterior == null) {
-							fwd();
-							Console.error("Unable to load pathed interior");
-							return;
-						}
-
-						// if (pathedInterior.hasCollision)
-						// 	this.physics.addInterior(pathedInterior);
-						if (@:privateAccess pathedInterior.element._name != null && @:privateAccess pathedInterior.element._name != "")
-							this.namedGameObjects.set(@:privateAccess pathedInterior.element._name.toLowerCase(), pathedInterior);
-						if (simGroup._name != null && simGroup._name != "")
-							this.namedGameObjects.set(simGroup._name.toLowerCase(), pathedInterior);
-						for (trigger in pathedInterior.triggers) {
-							this.triggers.push(trigger);
-							this.collisionWorld.addEntity(trigger.collider);
-							if (@:privateAccess trigger.element._name != null && @:privateAccess trigger.element._name != "")
-								this.namedGameObjects.set(@:privateAccess trigger.element._name.toLowerCase(), trigger);
-						}
+				src.PathedInterior.createFromSimGroup(simGroup, cast this, (pathedInteriors, triggers) -> {
+					if (pathedInteriors.length == 0) {
 						fwd();
-					});
+						return;
+					}
+					var progress = 0;
+					for (pathedInterior in pathedInteriors) {
+						this.addPathedInterior(pathedInterior, () -> {
+							if (pathedInterior == null) {
+								progress++;
+								if (progress == pathedInteriors.length)
+									fwd();
+								Console.error("Unable to load pathed interior");
+								return;
+							}
+
+							if (@:privateAccess pathedInterior.element._name != null && @:privateAccess pathedInterior.element._name != "")
+								this.namedGameObjects.set(@:privateAccess pathedInterior.element._name.toLowerCase(), pathedInterior);
+							if (simGroup._name != null && simGroup._name != "")
+								this.namedGameObjects.set(simGroup._name.toLowerCase(), pathedInterior);
+							progress++;
+							if (progress == pathedInteriors.length)
+								fwd();
+						});
+					}
+					for (trigger in triggers) {
+						this.triggers.push(trigger);
+						this.collisionWorld.addEntity(trigger.collider);
+						if (@:privateAccess trigger.element._name != null && @:privateAccess trigger.element._name != "")
+							this.namedGameObjects.set(@:privateAccess trigger.element._name.toLowerCase(), trigger);
+					}
 				});
 			});
 
