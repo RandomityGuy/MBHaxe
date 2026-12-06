@@ -155,9 +155,10 @@ class LocalLevelLoader {
 							}
 						}
 					}
-				case "options" {
-					MarbleGame.canvas.setContent(new OptionsListGui());
-				}
+				case "options":
+					{
+						MarbleGame.canvas.setContent(new OptionsListGui());
+					}
 			}
 		}
 

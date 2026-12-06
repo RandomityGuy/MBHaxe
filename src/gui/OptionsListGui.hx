@@ -6,6 +6,7 @@ import h3d.Vector;
 import src.ResourceLoader;
 import src.Settings;
 import src.Util;
+import src.LocalLevelLoader;
 
 class OptionsListGui extends GuiImage {
 	var innerCtrl:GuiControl;
