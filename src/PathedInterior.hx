@@ -302,7 +302,10 @@ class PathedInterior extends InteriorObject {
 
 	function computeDuration() {
 		var total = 0.0;
-		for (i in 0...markerData.length) {
+		var markerLast = markerData.length;
+		if (this.level.mission.customSource == "Marbleland")
+			markerLast -= 1; // To match with the MBP timing
+		for (i in 0...markerLast) {
 			var marker = markerData[i];
 			total += marker.msToNext;
 		}
