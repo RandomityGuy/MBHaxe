@@ -108,17 +108,14 @@ class PathedInterior extends InteriorObject {
 				level.interiors.push(pathedInterior);
 				pathedInterior.init(level, () -> {
 					createdInteriors.push(pathedInterior);
+					for (trigger in piTriggers) {
+						trigger.addInterior(pathedInterior);
+					}
 					completed += 1;
 					if (completed == interiorElements.length)
 						onFinish(createdInteriors, piTriggers.map(x -> cast x));
 				});
 			}, cast MisParser.parseNumber(piElement.interiorindex));
-		}
-
-		for (trigger in piTriggers) {
-			for (interior in createdInteriors) {
-				trigger.addInterior(interior);
-			}
 		}
 	}
 
