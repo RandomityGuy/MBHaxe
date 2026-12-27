@@ -176,8 +176,12 @@ class Radar {
 			if (projectedPos.z > 1)
 				theta += Math.PI;
 
-			var ellipsePos = new Vector(scene2d.width * (ellipseScreenFraction.x * Math.cos(theta) + 1) / 2,
-				scene2d.height * (ellipseScreenFraction.y * Math.sin(theta) + 1) / 2);
+			var safeWidth = scene2d.width - Settings.safeAreaLeft - Settings.safeAreaRight;
+			var safeHeight = scene2d.height - Settings.safeAreaTop - Settings.safeAreaBottom;
+			var safeCenterX = Settings.safeAreaLeft + safeWidth / 2;
+			var safeCenterY = Settings.safeAreaTop + safeHeight / 2;
+			var ellipsePos = new Vector(safeCenterX + safeWidth * ellipseScreenFraction.x * Math.cos(theta) / 2,
+				safeCenterY + safeHeight * ellipseScreenFraction.y * Math.sin(theta) / 2);
 			var arrowDir = projectedPos.sub(new Vector(scene2d.width / 2, scene2d.height / 2)).normalized();
 			var arrowDirPerp = new Vector(-arrowDir.y, arrowDir.x);
 			if (projectedPos.z > 1)

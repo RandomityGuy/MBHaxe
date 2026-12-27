@@ -153,6 +153,7 @@ class Main extends hxd.App {
 
 	override function update(dt:Float) {
 		super.update(dt);
+		Settings.updateSafeArea();
 		if (loaded) {
 			ProfilerUI.begin();
 			ProfilerUI.measure("updateBegin");

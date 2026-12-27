@@ -38,6 +38,8 @@ class GuiControl {
 	var horizSizing:HorizSizing = Right;
 	var vertSizing:VertSizing = Bottom;
 
+	var respectSafeArea:Bool = false;
+
 	var position:Vector;
 	var extent:Vector;
 
@@ -190,6 +192,14 @@ class GuiControl {
 		if (this.parent != null) {
 			rect.scroll.x = parentRect.scroll.x;
 			rect.scroll.y = parentRect.scroll.y;
+		}
+		if (this.parent == null && this.respectSafeArea) {
+			rect.position.x += Settings.safeAreaLeft;
+			rect.position.y += Settings.safeAreaTop;
+			if (this.horizSizing == HorizSizing.Width)
+				rect.extent.x = Math.max(0, rect.extent.x - Settings.safeAreaLeft - Settings.safeAreaRight);
+			if (this.vertSizing == VertSizing.Height)
+				rect.extent.y = Math.max(0, rect.extent.y - Settings.safeAreaTop - Settings.safeAreaBottom);
 		}
 		return rect;
 	}

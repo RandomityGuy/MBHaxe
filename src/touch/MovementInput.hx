@@ -116,8 +116,9 @@ class MovementInput {
 		if (restartG != null) {
 			var size = Settings.touchSettings.joystickSize;
 			var scene2d = collider.getScene();
-			this.area.graphics.setPosition(Util.clamp(e.relX - size * 3, 0, scene2d.width / 2 - size * 6),
-				Util.clamp(e.relY - size * 3, restartG.getAbsPos().y + restartG.height, scene2d.height - size * 6));
+			this.area.graphics.setPosition(Util.clamp(e.relX - size * 3, Settings.safeAreaLeft, scene2d.width / 2 - size * 6),
+				Util.clamp(e.relY - size * 3, Math.max(Settings.safeAreaTop, restartG.getAbsPos().y + restartG.height),
+					scene2d.height - Settings.safeAreaBottom - size * 6));
 
 			var xPos = Util.clamp(e.relX - this.area.graphics.x, size, size * 5);
 			var yPos = Util.clamp(e.relY - this.area.graphics.y, size, size * 5);
