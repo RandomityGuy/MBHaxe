@@ -437,7 +437,7 @@ class Net {
 			}
 
 			clientDatachannel = client.createDatachannel("mp");
-			clientDatachannelUnreliable = client.createDatachannelWithOptions("unreliable", true, null, 600);
+			clientDatachannelUnreliable = client.createDatachannelWithOptions("unreliable", true, 0, null);
 
 			var openFlags = 0;
 
