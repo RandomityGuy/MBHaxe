@@ -43,7 +43,7 @@ class MarbleGame {
 
 	static var instance:MarbleGame;
 
-	static var currentVersion = "1.7.3";
+	static var currentVersion = "1.7.4";
 
 	var world:MarbleWorld;
 
