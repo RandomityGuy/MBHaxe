@@ -1,3 +1,26 @@
+# 1.7.4
+This update brings the following improvements
+- Updated collision detection to be identical with that from the original game, and optimize it.
+- Updated the particle system to be more accurate to that of the original game.
+- Added marble trails.
+- Added support for invisible dif surfaces.
+- Added smoothing to touch camera controls.
+- Added support for particle emitter objects.
+- Added support for custom frictions and custom particles without requiring custom code.
+- Added true full-screen support for notched displays for android.
+- Made powerup sounds for other marbles work in multiplayer.
+- Improved marble interpolation and control in multiplayer.
+- Fixed the game not being able to load audio from zip files.
+- Fixed not being able to load certain Marbleland custom levels.
+- Fixed Trapdoors, Landmines and Nukes not respecting custom reset times.
+- Fixed Trapdoor sounds not playing.
+- Fixed lag when completing a level.
+- Fixed lag when you are spectating a multiplayer match.
+- Fixed various issues when focusing in-game chat.
+- Fixed MBU Ice shader not being correct.
+- Fixed certain configurations of moving platforms and triggers not working.
+- Fixed default audio settings being wrong.
+
 # 1.7.3
 Hotfix time!
 - Fixed chat messages being escaped a bit too much.
