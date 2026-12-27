@@ -449,7 +449,7 @@ jobs:
               cl /nologo marblegame.c /Fe:x64\Release\marblegame.exe /O2 /MD /DNDEBUG -I . -I "%HL%\src" -I "%HL%\include" "%HL%\x64\Release\libhl.lib" "%HL%\x64\Release\ssl.lib" "%HL%\x64\Release\ui.lib" "%HL%\x64\Release\datachannel.lib" "%HL%\x64\Release\openal.lib" "%HL%\x64\Release\uv.lib" "%HL%\x64\Release\fmt.lib" "%HL%\x64\Release\sdl.lib"
               if not exist x64\Release\marblegame.exe exit /b 1
               EOF
-              cmd.exe //c build.b
+              cmd.exe //c build.bat
 
         - run:
             name: Package app bundle
