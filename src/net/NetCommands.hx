@@ -441,8 +441,8 @@ class NetCommands {
 		}
 	}
 
-	@:rpc(server) public static function playSound(audioIndex:Int, x:Float, y:Float, z:Float) {
-		if (Net.isClient) {
+	@:rpc(server) public static function playSound(senderId:Int, audioIndex:Int, x:Float, y:Float, z:Float) {
+		if (Net.isClient && senderId != Net.clientId) {
 			var ch = switch (audioIndex) {
 				case SoundFXIndex.UseSuperJump:
 					AudioManager.playSound(ResourceLoader.getAudio('data/sound/dosuperjump.wav').resource);
