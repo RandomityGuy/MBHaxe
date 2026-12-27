@@ -739,6 +739,18 @@ class DifBuilder {
 							var matDictName = exactName;
 							if (StringTools.startsWith(matDictName, "interiors_mbu"))
 								shiftUVs = false;
+
+							if (!shaderMaterialDict.exists(matDictName)) {
+								matDictName = StringTools.replace(exactName, "multiplayer/interiors/mbu", "interiors_mbu");
+							}
+							if (!shaderMaterialDict.exists(matDictName)) {
+								matDictName = StringTools.replace(exactName, "multiplayer/interiors/custom/mbu", "interiors_mbu");
+							}
+							if (!shaderMaterialDict.exists(matDictName)) {
+								matDictName = StringTools.replace(exactName, "multiplayer/interiors_mbg/custom/mbu", "interiors_mbu");
+							}
+							if (shaderMaterialDict.exists(matDictName))
+								shiftUVs = false;
 						}
 
 						for (tri in tris) {
