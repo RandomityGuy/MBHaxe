@@ -329,7 +329,14 @@ class Net {
 			clientDatachannel = client.createDatachannel("mp");
 			clientDatachannelUnreliable = client.createDatachannelWithOptions("unreliable", true, 0, null);
 
+			var conn = new ClientConnection(0, client, clientDatachannel, clientDatachannelUnreliable); // host is always 0
+			conn.lastRecvTime = Console.time();
+			clients.set(client, conn);
+			clientIdMap[0] = conn;
+			clientConnection = conn;
+
 			var openFlags = 0;
+			var handshakeStarted = false;
 
 			var onDatachannelOpen = (idx:Int) -> {
 				if (!Net.isMP) {
@@ -338,7 +345,8 @@ class Net {
 					return;
 				}
 				openFlags |= idx;
-				if (openFlags == 3) {
+				if (openFlags == 3 && !handshakeStarted) {
+					handshakeStarted = true;
 					if (MarbleGame.canvas.content is MPMessageGui) {
 						var loadGui:MPMessageGui = cast MarbleGame.canvas.content;
 						if (loadGui != null) {
@@ -346,9 +354,6 @@ class Net {
 						}
 					}
 					Console.log("Successfully connected!");
-					clients.set(client, new ClientConnection(0, client, clientDatachannel, clientDatachannelUnreliable)); // host is always 0
-					clientIdMap[0] = clients[client];
-					clientConnection = cast clients[client];
 					onConnectedToServer();
 					haxe.Timer.delay(() -> connectedCb(), 1500); // 1.5 second delay to do the RTT calculation
 				}
@@ -696,7 +701,7 @@ class Net {
 	}
 
 	static function onPacketReceived(conn:ClientConnection, c:RTCPeerConnection, dc:RTCDataChannel, input:InputBitStream) {
-		if (!Net.isMP)
+		if (!Net.isMP || conn == null)
 			return; // only for MP
 		conn.lastRecvTime = Console.time();
 		conn.didWarnTimeout = false;
