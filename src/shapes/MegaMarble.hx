@@ -47,6 +47,6 @@ class MegaMarble extends PowerUp {
 		if (this.level.marble == marble && @:privateAccess !marble.isNetUpdate)
 			AudioManager.playSound(ResourceLoader.getResource('data/sound/dosuperjump.wav', ResourceLoader.getAudio, this.soundResources));
 		if (Net.isHost)
-			NetCommands.playSound(SoundFXIndex.UseMega, marble.x, marble.y, marble.z);
+			NetCommands.playSound(marble.getConnectionId(), SoundFXIndex.UseMega, marble.x, marble.y, marble.z);
 	}
 }

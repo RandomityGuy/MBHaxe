@@ -2707,7 +2707,7 @@ class Marble extends GameObject {
 				if (this.controllable)
 					AudioManager.playSound(ResourceLoader.getResource('data/sound/blast.wav', ResourceLoader.getAudio, this.soundResources));
 				if (Net.isHost)
-					NetCommands.playSound(SoundFXIndex.UseBlast, x, y, z);
+					NetCommands.playSound(this.getConnectionId(), SoundFXIndex.UseBlast, x, y, z);
 			}
 			if (!isNetUpdate)
 				this.level.particleManager.createEmitter(blastAmt > 1 ? blastMaxParticleOptions : blastParticleOptions,

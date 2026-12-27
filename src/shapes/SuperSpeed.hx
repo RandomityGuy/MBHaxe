@@ -100,7 +100,7 @@ class SuperSpeed extends PowerUp {
 		if (level.marble == marble && @:privateAccess !marble.isNetUpdate)
 			AudioManager.playSound(ResourceLoader.getResource("data/sound/dosuperspeed.wav", ResourceLoader.getAudio, this.soundResources));
 		if (Net.isHost)
-			NetCommands.playSound(SoundFXIndex.UseSuperSpeed, marble.x, marble.y, marble.z);
+			NetCommands.playSound(marble.getConnectionId(), SoundFXIndex.UseSuperSpeed, marble.x, marble.y, marble.z);
 		if (@:privateAccess !marble.isNetUpdate)
 			this.level.particleManager.createEmitter(superSpeedParticleOptions, this.ssEmitterParticleData, null, () -> marble.getAbsPos().getPosition());
 		this.level.deselectPowerUp(marble);
