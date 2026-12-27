@@ -136,6 +136,7 @@ class LocalLevelLoader {
 						DifBuilder.clearDifCache();
 
 						Settings.optionsSettings.rewindEnabled = true; // enable rewind while testing!
+						MarbleGame.instance.paused = false; // Unpause please
 						MarbleGame.instance.playMission(mission);
 						attachKeyboardRelay();
 					}
