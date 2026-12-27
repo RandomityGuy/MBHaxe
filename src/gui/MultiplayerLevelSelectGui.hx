@@ -18,12 +18,13 @@ import src.ResourceLoader;
 import src.Settings;
 import src.MissionList;
 import src.MPCustoms;
+import src.Console;
 
 class MultiplayerLevelSelectGui extends GuiImage {
 	static var currentSelectionStatic:Int = 0;
 
 	static var setLevelFn:Int->Void;
-	static var playSelectedLevel:Int->Void;
+	static var playSelectedLevel:String->Void;
 	static var setLevelStr:String->Void;
 
 	var playerList:GuiMLTextListCtrl;
@@ -257,7 +258,6 @@ class MultiplayerLevelSelectGui extends GuiImage {
 		customList = new GuiTextListCtrl(arial14, MPCustoms.missionList.map(mission -> {
 			return mission.title;
 		}), 0xFFFFFF);
-		var custSelectedIdx = 0;
 		customList.selectedColor = 0xF29515;
 		customList.selectedFillColor = 0x858585;
 		customList.textColor = 0xFFFFFF;
@@ -267,7 +267,6 @@ class MultiplayerLevelSelectGui extends GuiImage {
 		customList.onSelectedFunc = (idx) -> {
 			NetCommands.setLobbyCustLevelName(MPCustoms.missionList[idx].path);
 			custSelected = true;
-			custSelectedIdx = idx;
 			custPath = MPCustoms.missionList[idx].path;
 			updateLobbyNames();
 		}
@@ -433,13 +432,14 @@ class MultiplayerLevelSelectGui extends GuiImage {
 		};
 		bottomBar.addChild(nextButton);
 
-		playSelectedLevel = (index:Int) -> {
-			if (custSelected) {
-				NetCommands.playCustomLevel(MPCustoms.missionList[custSelectedIdx].path);
-			} else {
-				curMission = difficultyMissions[index];
-				MarbleGame.instance.playMission(curMission, true);
+		playSelectedLevel = (missionPath:String) -> {
+			var mission = MissionList.findMultiplayerMissionByPath(missionPath);
+			if (mission == null) {
+				Console.error("Failed to find multiplayer mission locally: " + missionPath);
+				return;
 			}
+			curMission = mission;
+			MarbleGame.instance.playMission(curMission, true);
 		}
 
 		var levelWnd = new GuiImage(ResourceLoader.getResource("data/ui/xbox/levelPreviewWindow.png", ResourceLoader.getImage, this.imageResources).toTile());
@@ -546,7 +546,9 @@ class MultiplayerLevelSelectGui extends GuiImage {
 		levelSelectOpts.horizSizing = Right;
 		levelSelectOpts.alwaysActive = true;
 		levelSelectOpts.onChangeFunc = (i) -> {
-			NetCommands.setLobbyLevelIndex(i);
+			var missions = MissionList.missionList['ultra']["multiplayer"];
+			if (i >= 0 && i < missions.length)
+				NetCommands.setLobbyLevelPath(missions[i].path);
 			return true;
 		};
 
@@ -616,6 +618,12 @@ class MultiplayerLevelSelectGui extends GuiImage {
 		if (GameModeFactory.isTeamsMode(Net.selectedGameMode))
 			return true;
 		return mission != null && mission.missionInfo != null && GameModeFactory.isTeamsMode(mission.missionInfo.gamemode);
+	}
+
+	public static function getCurrentSelectionPath():String {
+		if (custSelected)
+			return custPath;
+		return MissionList.missionList['ultra']["multiplayer"][currentSelectionStatic].path;
 	}
 
 	/**

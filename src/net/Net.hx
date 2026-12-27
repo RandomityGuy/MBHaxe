@@ -761,14 +761,15 @@ class Net {
 		if (MultiplayerLevelSelectGui.custSelected) {
 			NetCommands.setLobbyCustLevelNameClient(conn, MultiplayerLevelSelectGui.custPath);
 		} else {
-			NetCommands.setLobbyLevelIndexClient(conn, MultiplayerLevelSelectGui.currentSelectionStatic);
+			NetCommands.setLobbyLevelPathClient(conn, MultiplayerLevelSelectGui.getCurrentSelectionPath());
 		}
 
 		if (serverInfo.state == "PLAYING") { // We initiated the game, directly add in the marble
 			if (MultiplayerLevelSelectGui.custSelected) {
 				NetCommands.playCustomLevelMidJoinClient(conn, MultiplayerLevelSelectGui.custPath);
-			} else
-				NetCommands.playLevelMidJoinClient(conn, MultiplayerLevelSelectGui.currentSelectionStatic);
+			} else {
+				NetCommands.playLevelMidJoinClient(conn, MultiplayerLevelSelectGui.getCurrentSelectionPath());
+			}
 			MarbleGame.instance.world.addJoiningClient(conn, () -> {});
 			var playerInfoBytes = sendPlayerInfosBytes();
 			for (dc => cc in clients) {
