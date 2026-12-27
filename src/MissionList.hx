@@ -60,7 +60,15 @@ class MissionList {
 						}
 					}
 			}
-			difficultyMissions.sort((a, b) -> Std.parseInt(a.missionInfo.level) - Std.parseInt(b.missionInfo.level));
+			difficultyMissions.sort((a, b) -> {
+				var levelDiff = Std.parseInt(a.missionInfo.level) - Std.parseInt(b.missionInfo.level);
+				if (levelDiff != 0)
+					return levelDiff;
+				// Keep ordering deterministic across platforms/filesystems for duplicate level ids
+				var aPath = normalizeMissionPath(a.path);
+				var bPath = normalizeMissionPath(b.path);
+				return aPath < bPath ? -1 : (aPath > bPath ? 1 : 0);
+			});
 
 			for (i in 0...difficultyMissions.length) {
 				difficultyMissions[i].index = i;
@@ -92,6 +100,30 @@ class MissionList {
 		// parseCLAList();
 
 		_build = true;
+	}
+
+	public static function normalizeMissionPath(path:String) {
+		path = StringTools.replace(path, "\\", "/").toLowerCase();
+		while (StringTools.startsWith(path, "/"))
+			path = path.substr(1);
+		if (StringTools.startsWith(path, "data/"))
+			path = path.substr(5);
+		return path;
+	}
+
+	public static function findMultiplayerMissionByPath(path:String):Mission {
+		var missions = missionList['ultra']["multiplayer"];
+		var normalized = normalizeMissionPath(path);
+		for (mission in missions) {
+			if (normalizeMissionPath(mission.path) == normalized)
+				return mission;
+		}
+		return null;
+	}
+
+	public static function getMultiplayerMissionIndex(path:String):Int {
+		var mission = findMultiplayerMissionByPath(path);
+		return mission != null ? mission.index : -1;
 	}
 
 	public static function parseMisHeader(conts:String, path:String) {

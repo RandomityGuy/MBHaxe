@@ -22,11 +22,16 @@ import src.ResourceLoader;
 
 @:build(net.RPCMacro.build())
 class NetCommands {
-	@:rpc(server) public static function setLobbyLevelIndex(i:Int) {
+	@:rpc(server) public static function setLobbyLevelPath(missionPath:String) {
+		var idx = MissionList.getMultiplayerMissionIndex(missionPath);
+		if (idx < 0) {
+			Console.error("Lobby level not found locally: " + missionPath);
+			return;
+		}
 		if (MultiplayerLevelSelectGui.setLevelFn == null) {
-			MultiplayerLevelSelectGui.currentSelectionStatic = i;
+			MultiplayerLevelSelectGui.currentSelectionStatic = idx;
 		} else {
-			MultiplayerLevelSelectGui.setLevelFn(i);
+			MultiplayerLevelSelectGui.setLevelFn(idx);
 		}
 	}
 
@@ -39,10 +44,9 @@ class NetCommands {
 		}
 	}
 
-	@:rpc(server) public static function playLevel(levelIndex:Int) {
+	@:rpc(server) public static function playLevel(missionPath:String) {
+		var mission = MissionList.findMultiplayerMissionByPath(missionPath);
 		if (Net.isHost) {
-			var difficultyMissions = MissionList.missionList['ultra']["multiplayer"];
-			var mission = levelIndex >= 0 && levelIndex < difficultyMissions.length ? difficultyMissions[levelIndex] : null;
 			var teams = modes.GameMode.GameModeFactory.isTeamsMode(Net.selectedGameMode);
 			if (!teams && mission != null && mission.missionInfo != null)
 				teams = modes.GameMode.GameModeFactory.isTeamsMode(mission.missionInfo.gamemode);
@@ -51,7 +55,7 @@ class NetCommands {
 			else
 				Net.clearTeams();
 		}
-		MultiplayerLevelSelectGui.playSelectedLevel(levelIndex);
+		MultiplayerLevelSelectGui.playSelectedLevel(missionPath);
 		if (Net.isHost) {
 			Net.serverInfo.state = "WAITING";
 			MasterServerClient.instance.sendServerInfo(Net.serverInfo); // notify the server of the wait state
@@ -77,10 +81,13 @@ class NetCommands {
 		}
 	}
 
-	@:rpc(server) public static function playLevelMidJoin(index:Int) {
+	@:rpc(server) public static function playLevelMidJoin(missionPath:String) {
 		if (Net.isClient) {
-			var difficultyMissions = MissionList.missionList['ultra']["multiplayer"];
-			var curMission = difficultyMissions[index];
+			var curMission = MissionList.findMultiplayerMissionByPath(missionPath);
+			if (curMission == null) {
+				Console.error("Mid-join level not found locally: " + missionPath);
+				return;
+			}
 			MarbleGame.instance.playMission(curMission, true);
 		}
 	}
@@ -134,8 +141,9 @@ class NetCommands {
 			if (allReady && Net.lobbyHostReady) {
 				if (MultiplayerLevelSelectGui.custSelected) {
 					NetCommands.playCustomLevel(MultiplayerLevelSelectGui.custPath);
-				} else
-					NetCommands.playLevel(MultiplayerLevelSelectGui.currentSelectionStatic);
+				} else {
+					NetCommands.playLevel(MultiplayerLevelSelectGui.getCurrentSelectionPath());
+				}
 			}
 		}
 	}
