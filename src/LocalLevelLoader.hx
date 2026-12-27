@@ -132,6 +132,7 @@ class LocalLevelLoader {
 						}
 
 						Settings.optionsSettings.rewindEnabled = true;
+						MarbleGame.instance.paused = false; // Unpause please
 						MarbleGame.instance.playMission(mission);
 						attachKeyboardRelay();
 					}
