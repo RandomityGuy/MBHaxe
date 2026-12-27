@@ -2508,7 +2508,7 @@ class Marble extends GameObject {
 				if (this.controllable)
 					AudioManager.playSound(ResourceLoader.getResource('data/sound/use_blast.wav', ResourceLoader.getAudio, this.soundResources));
 				if (Net.isHost)
-					NetCommands.playSound(SoundFXIndex.UseBlast, x, y, z);
+					NetCommands.playSound(this.getConnectionId(), SoundFXIndex.UseBlast, x, y, z);
 
 				this.blastWave.doSequenceOnceBeginTime = this.level.timeState.timeSinceLoad;
 				this.blastUseTime = this.level.timeState.currentAttemptTime;
