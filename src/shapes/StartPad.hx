@@ -52,10 +52,10 @@ class StartPad extends DtsObject {
 		if (matName == "ringglass") {
 			var diffuseTex = ResourceLoader.getTexture("data/shapes/pads/ringglass.png").resource;
 			diffuseTex.wrap = Repeat;
-			diffuseTex.mipMap = Nearest;
+			diffuseTex.mipMap = Linear;
 			var normalTex = ResourceLoader.getTexture("data/shapes/pads/ringnormal.png").resource;
 			normalTex.wrap = Repeat;
-			normalTex.mipMap = Nearest;
+			normalTex.mipMap = Linear;
 
 			var cubemapTex = new h3d.mat.Texture(64, 64, [Cube]);
 			var cubemapFace1 = ResourceLoader.getImage('data/skies/env_SO.png').resource;
@@ -71,7 +71,8 @@ class StartPad extends DtsObject {
 			cubemapTex.uploadPixels(cubemapFace5.getPixels(), 0, 4);
 			cubemapTex.uploadPixels(cubemapFace6.getPixels(), 0, 5);
 
-			var shader = new shaders.DefaultCubemapMaterial(diffuseTex, normalTex, 12, new h3d.Vector(0.8, 0.8, 0.8, 1), 1, cubemapTex);
+			var shader = new shaders.DefaultCubemapMaterial(diffuseTex, normalTex, 12, new h3d.Vector(0.8, 0.8, 0.8, 1), 1, cubemapTex,
+				new h3d.Vector(0.4, 0.4, 0.5, 1));
 			shader.doGammaRamp = false;
 			var dtsshader = material.mainPass.getShader(shaders.DtsTexture);
 			if (dtsshader != null)
@@ -87,6 +88,7 @@ class StartPad extends DtsObject {
 			material.receiveShadows = true;
 			material.blendMode = Alpha;
 			material.mainPass.culling = None;
+			material.mainPass.depthWrite = false;
 			// material.blendMode = Alpha;
 		}
 

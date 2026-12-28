@@ -4,6 +4,7 @@ class DefaultCubemapMaterial extends hxsl.Shader {
 	static var SRC = {
 		@param var diffuseMap:Sampler2D;
 		@param var specularColor:Vec4;
+		@param var ambientColor:Vec4;
 		@param var normalMap:Sampler2D;
 		@param var cubeMap:SamplerCube;
 		@param var shininess:Float;
@@ -75,7 +76,6 @@ class DefaultCubemapMaterial extends hxsl.Shader {
 			outLightVec.w = step(-0.5, dot(outNormal, -inLightVec));
 		}
 		function fragment() {
-			var ambient = vec4(0.472, 0.424, 0.475, 1.00);
 			var shading = vec4(1.08, 1.03, 0.90, 1);
 
 			var diffuse = diffuseMap.get(calculatedUV);
@@ -86,7 +86,7 @@ class DefaultCubemapMaterial extends hxsl.Shader {
 			// var reflectionRay = reflect(incidentRay, transformedNormal);
 
 			var bumpDot = ((dot(bumpNormal, outLightVec.xyz) + 1) * 0.5);
-			outCol *= (shading * bumpDot) + ambient;
+			outCol *= (shading * bumpDot) + ambientColor;
 			outCol += diffuse.a * cubeMap.get(outReflectVec);
 
 			var eyeVec = (outEyePos - outPos).normalize();
@@ -96,15 +96,6 @@ class DefaultCubemapMaterial extends hxsl.Shader {
 
 			outCol += specular * diffuse.a;
 
-			// Gamma correction using our regression model
-			if (doGammaRamp) {
-				var a = 1.00759;
-				var b = 1.18764;
-				outCol.x = a * pow(outCol.x, b);
-				outCol.y = a * pow(outCol.y, b);
-				outCol.z = a * pow(outCol.z, b);
-			}
-
 			// outCol *= 0.001;
 			// outCol += diffuse;
 			// outCol *= (shading * bumpDot) + ambient;
@@ -112,7 +103,7 @@ class DefaultCubemapMaterial extends hxsl.Shader {
 		}
 	}
 
-	public function new(diffuse, normal, shininess, specularColor, secondaryMapUvFactor, skybox) {
+	public function new(diffuse, normal, shininess, specularColor, secondaryMapUvFactor, skybox, ?ambientColor:h3d.Vector) {
 		super();
 		this.diffuseMap = diffuse;
 		this.cubeMap = skybox;
@@ -120,6 +111,7 @@ class DefaultCubemapMaterial extends hxsl.Shader {
 		this.shininess = shininess;
 		this.specularColor = specularColor;
 		this.secondaryMapUvFactor = secondaryMapUvFactor;
-		this.doGammaRamp = true;
+		this.ambientColor = ambientColor != null ? ambientColor : new h3d.Vector(0.472, 0.424, 0.475, 1);
+		this.doGammaRamp = false;
 	}
 }

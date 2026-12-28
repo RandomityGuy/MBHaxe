@@ -74,15 +74,6 @@ class DefaultNormalMaterial extends hxsl.Shader {
 			outCol.a = 1;
 			outCol += specular * diffuse.a;
 
-			// Gamma correction using our regression model
-			if (doGammaRamp) {
-				var a = 1.00759;
-				var b = 1.18764;
-				outCol.x = a * pow(outCol.x, b);
-				outCol.y = a * pow(outCol.y, b);
-				outCol.z = a * pow(outCol.z, b);
-			}
-
 			pixelColor = outCol;
 		}
 	}
@@ -93,6 +84,6 @@ class DefaultNormalMaterial extends hxsl.Shader {
 		this.shininess = shininess;
 		this.specularColor = specularColor;
 		this.secondaryMapUvFactor = secondaryMapUvFactor;
-		this.doGammaRamp = true;
+		this.doGammaRamp = false;
 	}
 }
