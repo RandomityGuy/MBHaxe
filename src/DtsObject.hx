@@ -909,6 +909,15 @@ class DtsObject extends GameObject {
 			return tri;
 		}
 
+		var vertexTBN:Array<{tangent:Point, bitangent:Point, normal:Point}> = [
+			for (i in 0...vertices.length)
+				{
+					tangent: new Point(),
+					bitangent: new Point(),
+					normal: new Point()
+				}
+		];
+
 		for (primitive in dtsMesh.primitives) {
 			var materialIndex = primitive.matIndex & TSDrawPrimitive.MaterialMask;
 			var drawType = primitive.matIndex & TSDrawPrimitive.TypeMask;
@@ -923,16 +932,10 @@ class DtsObject extends GameObject {
 					var i3 = dtsMesh.indices[i + 2];
 
 					var tri = addTriangleFromIndices(i1, i2, i3, materialIndex);
-					var tbn = createTextureSpaceMatrix(dtsMesh.indices[i], dtsMesh.indices[i + 1], dtsMesh.indices[i + 2]);
-					tri.t.push(tbn[2].tangent);
-					tri.t.push(tbn[1].tangent);
-					tri.t.push(tbn[0].tangent);
-					tri.b.push(tbn[2].bitangent);
-					tri.b.push(tbn[1].bitangent);
-					tri.b.push(tbn[0].bitangent);
-					tri.n.push(tbn[2].normal);
-					tri.n.push(tbn[1].normal);
-					tri.n.push(tbn[0].normal);
+					var tbn = createTextureSpaceMatrix(i1, i2, i3);
+					vertexTBN[i1] = tbn[0];
+					vertexTBN[i2] = tbn[1];
+					vertexTBN[i3] = tbn[2];
 					triangles.push(tri);
 
 					i += 3;
@@ -940,9 +943,12 @@ class DtsObject extends GameObject {
 			} else if (drawType == TSDrawPrimitive.Strip) {
 				var k = 0;
 				for (i in primitive.firstElement...(primitive.firstElement + primitive.numElements - 2)) {
-					var i1 = dtsMesh.indices[i];
-					var i2 = dtsMesh.indices[i + 1];
-					var i3 = dtsMesh.indices[i + 2];
+					var r1 = dtsMesh.indices[i];
+					var r2 = dtsMesh.indices[i + 1];
+					var r3 = dtsMesh.indices[i + 2];
+					var i1 = r1;
+					var i2 = r2;
+					var i3 = r3;
 
 					if (k % 2 == 0) {
 						// Swap the first and last index to mainting correct winding order
@@ -952,16 +958,10 @@ class DtsObject extends GameObject {
 					}
 
 					var tri = addTriangleFromIndices(i1, i2, i3, materialIndex);
-					var tbn = createTextureSpaceMatrix(dtsMesh.indices[i], dtsMesh.indices[i + 1], dtsMesh.indices[i + 2]);
-					tri.t.push(tbn[2].tangent);
-					tri.t.push(tbn[1].tangent);
-					tri.t.push(tbn[0].tangent);
-					tri.b.push(tbn[2].bitangent);
-					tri.b.push(tbn[1].bitangent);
-					tri.b.push(tbn[0].bitangent);
-					tri.n.push(tbn[2].normal);
-					tri.n.push(tbn[1].normal);
-					tri.n.push(tbn[0].normal);
+					var tbn = createTextureSpaceMatrix(r1, r2, r3);
+					vertexTBN[r1] = tbn[0];
+					vertexTBN[r2] = tbn[1];
+					vertexTBN[r3] = tbn[2];
 					triangles.push(tri);
 
 					k++;
@@ -973,17 +973,14 @@ class DtsObject extends GameObject {
 					var i2 = dtsMesh.indices[i + 1];
 					var i3 = dtsMesh.indices[i + 2];
 
+					var r1 = dtsMesh.indices[primitive.firstElement];
+					var r2 = dtsMesh.indices[i + 1];
+					var r3 = dtsMesh.indices[i + 2];
 					var tri = addTriangleFromIndices(i1, i2, i3, materialIndex);
-					var tbn = createTextureSpaceMatrix(dtsMesh.indices[primitive.firstElement], dtsMesh.indices[i + 1], dtsMesh.indices[i + 2]);
-					tri.t.push(tbn[2].tangent);
-					tri.t.push(tbn[1].tangent);
-					tri.t.push(tbn[0].tangent);
-					tri.b.push(tbn[2].bitangent);
-					tri.b.push(tbn[1].bitangent);
-					tri.b.push(tbn[0].bitangent);
-					tri.n.push(tbn[2].normal);
-					tri.n.push(tbn[1].normal);
-					tri.n.push(tbn[0].normal);
+					var tbn = createTextureSpaceMatrix(r1, r2, r3);
+					vertexTBN[r1] = tbn[0];
+					vertexTBN[r2] = tbn[1];
+					vertexTBN[r3] = tbn[2];
 					triangles.push(tri);
 
 					i++;
@@ -991,84 +988,12 @@ class DtsObject extends GameObject {
 			}
 		}
 
-		var vertexBuckets = new Map<Point, Array<{
-			refNormal:Point,
-			triangles:Array<Int>,
-			normals:Array<Point>,
-			ns:Array<Point>
-		}>>();
-
-		for (i in 0...triangles.length) {
-			var tri = triangles[i];
-			var norm = tri.normals[0].add(tri.normals[1]).add(tri.normals[2]).multiply(1 / 3);
-			for (k in 0...triangles[i].vertices.length) {
-				var v = triangles[i].vertices[k];
-				var buckets = vertexBuckets.get(v);
-				if (buckets == null) {
-					buckets = [];
-					vertexBuckets.set(v, buckets);
-				}
-				var bucket:{
-					refNormal:Point,
-					triangles:Array<Int>,
-					normals:Array<Point>,
-					ns:Array<Point>
-				} = null;
-				for (j in 0...buckets.length) {
-					bucket = buckets[j];
-					if (tri.normals[k].dot(bucket.refNormal) > Math.cos(Math.PI / 12)) {
-						break;
-					}
-					bucket = null;
-				}
-				if (bucket == null) {
-					bucket = {
-						refNormal: norm,
-						triangles: [],
-						normals: [],
-						ns: [],
-					};
-					buckets.push(bucket);
-				}
-				bucket.triangles.push(i);
-				bucket.normals.push(tri.normals[k]);
-				bucket.ns.push(tri.n[k]);
-			}
-		}
-
-		for (vtex => buckets in vertexBuckets) {
-			for (i in 0...buckets.length) {
-				var bucket = buckets[i];
-				var avgNormal = new Point();
-				var averageN = new Point();
-				for (normal in bucket.normals)
-					avgNormal = avgNormal.add(normal);
-				avgNormal.scale(1 / bucket.normals.length);
-				for (n in bucket.ns)
-					averageN = averageN.add(n);
-				averageN.scale(1 / bucket.ns.length);
-				for (j in 0...bucket.triangles.length) {
-					var index = bucket.triangles[j];
-					var tri = triangles[index];
-					if (tri.vertices[0] == vtex) {
-						tri.normals[0] = avgNormal;
-						tri.n[0] = averageN;
-						tri.t[0] = tri.t[0].sub(averageN.multiply(averageN.dot(tri.t[0]))).normalized();
-						tri.b[0] = tri.b[0].sub(averageN.multiply(averageN.dot(tri.b[0]))).normalized();
-					}
-					if (tri.vertices[1] == vtex) {
-						tri.normals[1] = avgNormal;
-						tri.n[1] = averageN;
-						tri.t[1] = tri.t[1].sub(averageN.multiply(averageN.dot(tri.t[1]))).normalized();
-						tri.b[1] = tri.b[1].sub(averageN.multiply(averageN.dot(tri.b[1]))).normalized();
-					}
-					if (tri.vertices[2] == vtex) {
-						tri.normals[2] = avgNormal;
-						tri.n[2] = averageN;
-						tri.t[2] = tri.t[2].sub(averageN.multiply(averageN.dot(tri.t[2]))).normalized();
-						tri.b[2] = tri.b[2].sub(averageN.multiply(averageN.dot(tri.b[2]))).normalized();
-					}
-				}
+		for (tri in triangles) {
+			for (k in 0...3) {
+				var tbn = vertexTBN[tri.indices[2 - k]];
+				tri.t.push(tbn.tangent);
+				tri.b.push(tbn.bitangent);
+				tri.n.push(tbn.normal);
 			}
 		}
 

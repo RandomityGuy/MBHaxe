@@ -107,11 +107,6 @@ class NoiseTileMaterial extends hxsl.Shader {
 
 			outCol += specular * diffuse.a;
 
-			// Gamma correction using our regression model
-			var a = 1.00759;
-			var b = 1.18764;
-			outCol.xyz = a * pow(outCol.xyz, vec3(b));
-
 			pixelColor = outCol;
 		}
 	}

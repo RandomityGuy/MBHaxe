@@ -30,6 +30,7 @@ class Renderer extends h3d.scene.Renderer {
 	var growBufferTemps:Array<h3d.mat.Texture>;
 	var copyPass:h3d.pass.Copy;
 	var backBuffer:h3d.mat.Texture;
+	var gammaShader:ScreenFx<GammaRamp>;
 
 	public static var dirtyBuffers:Bool = true;
 
@@ -215,9 +216,12 @@ class Renderer extends h3d.scene.Renderer {
 			ctx.engine.popTarget();
 
 		if (!cubemapPass) {
-			copyPass.pass.blend(One, Zero);
-			copyPass.shader.texture = backBuffer;
-			copyPass.render();
+			if (gammaShader == null) {
+				gammaShader = new ScreenFx<GammaRamp>(new GammaRamp(backBuffer));
+				gammaShader.pass.blend(One, Zero);
+			}
+			gammaShader.shader.texture = backBuffer;
+			gammaShader.render();
 		}
 
 		if (!cubemapPass) {

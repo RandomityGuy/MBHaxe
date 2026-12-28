@@ -71,14 +71,6 @@ class PhongMaterial extends hxsl.Shader {
 
 			outCol += specular * diffuse.a;
 
-			// Gamma correction using our regression model
-			// y ~ ax^b
-			var a = 1.00759;
-			var b = 1.18764;
-			outCol.x = a * pow(outCol.x, b);
-			outCol.y = a * pow(outCol.y, b);
-			outCol.z = a * pow(outCol.z, b);
-
 			pixelColor = outCol;
 		}
 	}
