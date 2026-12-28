@@ -268,6 +268,7 @@ class InstanceManager {
 						var gpass = glowPass.clone();
 						gpass.enableLights = false;
 						gpass.depthTest = glowPass.depthTest;
+						gpass.depthWrite = glowPass.depthWrite;
 						gpass.blendSrc = glowPass.blendSrc;
 						gpass.blendDst = glowPass.blendDst;
 						gpass.blendOp = glowPass.blendOp;

@@ -71,8 +71,8 @@ class DefaultNormalMaterial extends hxsl.Shader {
 			var specValue = saturate(outNormal.dot(halfAng)) * outLightVec.w;
 			var specular = specularColor * pow(specValue, shininess);
 
-			outCol.a = 1;
 			outCol += specular * diffuse.a;
+			outCol.a = 1;
 
 			pixelColor = outCol;
 		}

@@ -32,6 +32,7 @@ class DefaultMaterial extends hxsl.Shader {
 		@var var outPos:Vec3;
 		@var var outEyePos:Vec3;
 		@const var isHalfTile:Bool;
+		@const var isHalfTileSmall:Bool;
 		@const var doGammaRamp:Bool;
 		function lambert(normal:Vec3, lightPosition:Vec3):Float {
 			var result = dot(normal, lightPosition);
@@ -59,18 +60,19 @@ class DefaultMaterial extends hxsl.Shader {
 			outEyePos = (eyePos / 100.0) * objToTangentSpace;
 			var pN = input.normal;
 			// pN.x *= -1;
-			outLightVec.w = isHalfTile ? step(0, dot(pN, -inLightVec)) : step(-0.5, dot(pN, -inLightVec));
+			outLightVec.w = isHalfTile || isHalfTileSmall ? step(0, dot(pN, -inLightVec)) : step(-0.5, dot(pN, -inLightVec));
 		}
 		function fragment() {
 			var bumpNormal = normalMap.get(calculatedUV * secondaryMapUvFactor).xyz * 2 - 1;
-			var bumpDot = isHalfTile ? saturate(dot(bumpNormal, outLightVec.xyz)) : ((dot(bumpNormal, outLightVec.xyz) + 1) * 0.5);
+			var halfTilePixel = isHalfTile || isHalfTileSmall;
+			var bumpDot = halfTilePixel ? saturate(dot(bumpNormal, outLightVec.xyz)) : ((dot(bumpNormal, outLightVec.xyz) + 1) * 0.5);
 			// Diffuse part
 			var diffuse = diffuseMap.get(calculatedUV);
 			var ambient = vec4(0.472, 0.424, 0.475, 1.00);
 
 			var outCol = diffuse;
 			var shading = vec4(1.08, 1.03, 0.90, 1);
-			if (isHalfTile) {
+			if (halfTilePixel) {
 				outCol = shading * diffuse * (bumpDot + ambient);
 			} else {
 				outCol *= (shading * bumpDot) + ambient;
@@ -82,12 +84,14 @@ class DefaultMaterial extends hxsl.Shader {
 			var specular = specularColor * pow(specValue, shininess);
 
 			outCol += specular * diffuse.a;
+			if (!halfTilePixel)
+				outCol.a = 1;
 
 			pixelColor = outCol;
 		}
 	}
 
-	public function new(diffuse, normal, shininess, specularColor, secondaryMapUvFactor, isHalfTile = false) {
+	public function new(diffuse, normal, shininess, specularColor, secondaryMapUvFactor, isHalfTile = false, isHalfTileSmall = false) {
 		super();
 		this.diffuseMap = diffuse;
 		this.normalMap = normal;
@@ -95,6 +99,7 @@ class DefaultMaterial extends hxsl.Shader {
 		this.specularColor = specularColor;
 		this.secondaryMapUvFactor = secondaryMapUvFactor;
 		this.isHalfTile = isHalfTile;
+		this.isHalfTileSmall = isHalfTileSmall;
 		this.doGammaRamp = false;
 	}
 }

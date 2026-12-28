@@ -54,7 +54,7 @@ class SignPlain extends DtsObject {
 			var diffuseTex = ResourceLoader.getTexture('data/shapes/signs/arrowsign_arrow.png').resource;
 			diffuseTex.wrap = Repeat;
 			diffuseTex.mipMap = Nearest;
-			var shader = new shaders.DefaultNormalMaterial(diffuseTex, 32, new h3d.Vector(1, 1, 1, 1), 1);
+			var shader = new shaders.DefaultNormalMaterial(diffuseTex, 32, new h3d.Vector(0.3, 0.3, 0.3, 0.3), 1);
 			shader.doGammaRamp = false;
 			var dtsTex = material.mainPass.getShader(shaders.DtsTexture);
 			dtsTex.passThrough = true;
@@ -67,6 +67,7 @@ class SignPlain extends DtsObject {
 				glowpass.removeShader(dtsshader);
 			glowpass.setPassName("glow");
 			glowpass.depthTest = LessEqual;
+			glowpass.depthWrite = false;
 			glowpass.enableLights = false;
 			material.addPass(glowpass);
 

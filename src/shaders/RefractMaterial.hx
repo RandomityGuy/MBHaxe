@@ -57,16 +57,16 @@ class RefractMaterial extends hxsl.Shader {
 			outEyePos = (eyePos / 100.0) * objToTangentSpace;
 			var n = input.normal;
 			// n.x *= -1;
-			outLightVec.w = step(-0.5, dot(n, -inLightVec));
+			outLightVec.w = step(0.0, dot(n, -inLightVec));
 		}
 		function fragment() {
 			var bumpNormal = normalMap.get(calculatedUV * secondaryMapUvFactor).xyz * 2 - 1;
 			// Refract
 			var distortion = 0.3;
-			var off = projectedPosition;
-			off.xy += bumpNormal.xy * distortion;
+			var screenUV = screenToUv(projectedPosition.xy / projectedPosition.w);
+			screenUV += bumpNormal.xy * (distortion / projectedPosition.w);
 
-			var refractColor = refractMap.get(screenToUv(off.xy / off.w));
+			var refractColor = refractMap.get(screenUV);
 			// Diffuse part
 			var diffuse = diffuseMap.get(calculatedUV);
 			var ambient = vec4(0.472, 0.424, 0.475, 1.00);

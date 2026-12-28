@@ -47,15 +47,13 @@ class Glass extends DtsObject {
 	override function postProcessMaterial(matName:String, material:Material) {
 		var refractTex = ResourceLoader.getTexture('data/shapes/structures/glass.png').resource;
 		refractTex.wrap = Repeat;
-		refractTex.mipMap = Nearest;
+		refractTex.mipMap = Linear;
 		var diffuseTex = ResourceLoader.getTexture('data/shapes/structures/glass2.png').resource;
 		diffuseTex.wrap = Repeat;
-		diffuseTex.mipMap = Nearest;
+		diffuseTex.mipMap = Linear;
 		var normalTex = ResourceLoader.getTexture("data/shapes/structures/glass.normal.png").resource;
 		normalTex.wrap = Repeat;
-		normalTex.mipMap = Nearest;
-
-		var trivialShader = new shaders.TrivialMaterial(diffuseTex);
+		normalTex.mipMap = Linear;
 
 		shader = new shaders.RefractMaterial(refractTex, normalTex, 12, new h3d.Vector(1, 1, 1, 1), 1);
 		shader.refractMap = src.Renderer.getSfxBuffer();
@@ -68,12 +66,12 @@ class Glass extends DtsObject {
 		material.texture = diffuseTex;
 		var dtsshader = material.mainPass.getShader(shaders.DtsTexture);
 		if (dtsshader != null)
-			material.mainPass.removeShader(dtsshader);
+			dtsshader.texture = diffuseTex;
 		material.mainPass.removeShader(material.textureShader);
-		material.mainPass.addShader(trivialShader);
 		material.mainPass.setBlendMode(Alpha);
 		material.mainPass.enableLights = false;
 		material.mainPass.depthWrite = false;
+		material.mainPass.depthTest = LessEqual;
 		material.shadows = false;
 		material.mainPass.setPassName("glowPre");
 
@@ -81,8 +79,10 @@ class Glass extends DtsObject {
 		refractPass.addShader(shader);
 		dtsshader = refractPass.getShader(shaders.DtsTexture);
 		if (dtsshader != null)
-			material.mainPass.removeShader(dtsshader);
-		refractPass.removeShader(material.textureShader);
+			refractPass.removeShader(dtsshader);
+		var textureShader = refractPass.getShader(h3d.shader.Texture);
+		if (textureShader != null)
+			refractPass.removeShader(textureShader);
 		refractPass.enableLights = false;
 
 		// refractPass.blendSrc = One;

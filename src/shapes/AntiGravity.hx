@@ -89,27 +89,34 @@ class AntiGravity extends PowerUp {
 			diffuseTex.wrap = Repeat;
 			diffuseTex.mipMap = Nearest;
 
-			var trivialShader = new shaders.TrivialMaterial(diffuseTex);
-
-			var glowpass = material.mainPass.clone();
-			glowpass.addShader(trivialShader);
-			var dtsshader = glowpass.getShader(shaders.DtsTexture);
-			dtsshader.passThrough = true;
-			glowpass.setPassName("glow");
-			glowpass.depthTest = LessEqual;
-			glowpass.enableLights = false;
-			material.addPass(glowpass);
-
-			material.mainPass.setPassName("glowPre");
-			material.mainPass.addShader(trivialShader);
-			dtsshader = material.mainPass.getShader(shaders.DtsTexture);
-			dtsshader.passThrough = true;
-			material.mainPass.enableLights = false;
-
 			var thisprops:Dynamic = material.getDefaultProps();
 			thisprops.light = false; // We will calculate our own lighting
 			material.props = thisprops;
 			material.shadows = false;
+
+			var dtsshader = material.mainPass.getShader(shaders.DtsTexture);
+			dtsshader.texture = diffuseTex;
+			dtsshader.additive = true;
+			dtsshader.passThrough = false;
+
+			material.blendMode = Alpha;
+			material.mainPass.setPassName("glowPre");
+			material.mainPass.depthWrite = false;
+			material.mainPass.setBlendMode(Alpha);
+
+			var glowpass = material.mainPass.clone();
+			var glowDtsShader = glowpass.getShader(shaders.DtsTexture);
+			glowDtsShader.texture = diffuseTex;
+			glowDtsShader.additive = true;
+			glowDtsShader.passThrough = false;
+			glowpass.setPassName("glow");
+			glowpass.depthTest = LessEqual;
+			glowpass.depthWrite = false;
+			glowpass.enableLights = false;
+			glowpass.setBlendMode(Alpha);
+			material.addPass(glowpass);
+
+			material.mainPass.enableLights = false;
 		}
 	}
 }
