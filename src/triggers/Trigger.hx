@@ -45,27 +45,29 @@ class Trigger extends GameObject {
 		var p7 = origin.add(d2).add(d3);
 		var p8 = origin.add(d1).add(d2).add(d3);
 
-		var scale = MisParser.parseVector3(element.scale);
-		var mat = new Matrix();
-		mat.identity();
-		mat.scale(scale.x, scale.y, scale.z);
-		var quat = MisParser.parseRotation(element.rotation);
-		quat.x = -quat.x;
-		quat.w = -quat.w;
-		mat.multiply(mat, quat.toMatrix());
+		var shapePosition = MisParser.parseVector3(element.position);
+		shapePosition.x = -shapePosition.x;
+		var shapeRotation = MisParser.parseRotation(element.rotation);
+		shapeRotation.x = -shapeRotation.x;
+		shapeRotation.w = -shapeRotation.w;
+		var shapeScale = MisParser.parseVector3(element.scale);
 
-		var pos = MisParser.parseVector3(element.position);
-		pos.x = -pos.x;
+		var mat = Matrix.S(shapeScale.x, shapeScale.y, shapeScale.z);
+		var tmp = new Matrix();
+		shapeRotation.toMatrix(tmp);
+		mat.multiply3x4(mat, tmp);
+		mat.setPosition(shapePosition);
 		// mat.setPosition(pos);
 
-		vertices = [p1, p2, p3, p4, p5, p6, p7, p8].map((vert) -> vert.transformed(mat));
+		vertices = [p1, p2, p3, p4, p5, p6, p7, p8];
 
 		var boundingbox = new Bounds();
 		for (vector in vertices) {
-			boundingbox.addPoint(vector.add(pos).toPoint());
+			boundingbox.addPoint(vector.toPoint());
 		}
 
 		collider = new BoxCollisionEntity(boundingbox, this);
+		this.setTransform(mat);
 
 		// var cub = new Cube(boundingbox.xSize, boundingbox.ySize, boundingbox.zSize);
 		// cub.addUVs();
@@ -84,5 +86,14 @@ class Trigger extends GameObject {
 
 	public function init(onFinish:Void->Void) {
 		onFinish();
+	}
+
+	public override function setTransform(mat:Matrix) {
+		super.setTransform(mat);
+		if (this.collider != null) {
+			this.collider.setTransform(mat);
+			if (this.level != null)
+				this.level.collisionWorld.updateTransform(this.collider);
+		}
 	}
 }
