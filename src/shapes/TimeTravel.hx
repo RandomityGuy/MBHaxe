@@ -80,8 +80,10 @@ class TimeTravel extends PowerUp {
 			material.props = thisprops;
 			material.shadows = false;
 			material.receiveShadows = true;
-			material.mainPass.depthWrite = false;
-			material.blendMode = Alpha;
+
+			material.mainPass.blend(One, Zero);
+			material.mainPass.depthWrite = true;
+			material.mainPass.depthTest = LessEqual;
 
 			var refractTex = ResourceLoader.getTexture('data/shapes/structures/glass.png').resource;
 			refractTex.wrap = Repeat;

@@ -244,7 +244,7 @@ class DifBuilder {
 	}
 
 	static function createDefaultMaterial(onFinish:hxsl.Shader->Void, baseTexture:String, normalTexture:String, shininess:Float, specularColor:Vector,
-			uvScaleFactor:Float = 1, half:Bool = false) {
+			uvScaleFactor:Float = 1, half:Bool = false, halfSmall:Bool = false) {
 		var worker = new ResourceLoaderWorker(() -> {
 			var diffuseTex = ResourceLoader.getTexture(baseTexture).resource;
 			diffuseTex.wrap = Repeat;
@@ -253,7 +253,7 @@ class DifBuilder {
 			var normalTex = ResourceLoader.getTexture(normalTexture).resource;
 			normalTex.wrap = Repeat;
 			normalTex.mipMap = Nearest;
-			var shader = new DefaultMaterial(diffuseTex, normalTex, shininess, specularColor, uvScaleFactor, half);
+			var shader = new DefaultMaterial(diffuseTex, normalTex, shininess, specularColor, uvScaleFactor, half, halfSmall);
 			onFinish(shader);
 		});
 		worker.loadFile(baseTexture);
@@ -390,7 +390,7 @@ class DifBuilder {
 		'plate_1' => (onFinish) -> createDefaultMaterial(onFinish, 'data/textures/plate.randomize.png', 'data/textures/plate.normal.png', 8,
 			new Vector(1, 1, 0.8, 1), 1, true),
 		'plate_1_small' => (onFinish) -> createDefaultMaterial(onFinish, 'data/textures/plate.randomize.png', 'data/textures/plate.normal.png', 8,
-			new Vector(1, 1, 0.8, 1), 1, false),
+			new Vector(1, 1, 0.8, 1), 1, false, true),
 		// Tiles
 		'tile_beginner' => (onFinish) -> createNoiseTileMaterial(onFinish, 'tile_beginner.png', '', 40, new Vector(1, 1, 1, 1)),
 		'tile_beginner_shadow' => (onFinish) -> createNoiseTileMaterial(onFinish, 'tile_beginner.png', '_shadow', 40, new Vector(0.2, 0.2, 0.2, 0.2)),

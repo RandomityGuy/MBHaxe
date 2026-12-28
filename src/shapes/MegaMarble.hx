@@ -58,7 +58,7 @@ class MegaMarble extends PowerUp {
 	override function getPreloadMaterials(dts:dts.DtsFile) {
 		var mats = super.getPreloadMaterials(dts);
 		mats.push("data/shapes/images/grow_bump.png");
-		mats.push("data/shapes/images/grow_glow.png");
+		mats.push("data/shapes/items/item_glow.png");
 		return mats;
 	}
 
@@ -83,7 +83,7 @@ class MegaMarble extends PowerUp {
 			material.receiveShadows = true;
 		}
 		if (matName == "item_glow") {
-			var diffuseTex = ResourceLoader.getTexture("data/shapes/images/grow_glow.png").resource;
+			var diffuseTex = ResourceLoader.getTexture("data/shapes/items/item_glow.png").resource;
 			diffuseTex.wrap = Repeat;
 			diffuseTex.mipMap = Nearest;
 
@@ -96,6 +96,7 @@ class MegaMarble extends PowerUp {
 				glowpass.removeShader(dtsshader);
 			glowpass.setPassName("glow");
 			glowpass.depthTest = LessEqual;
+			glowpass.depthWrite = false;
 			glowpass.enableLights = false;
 			material.addPass(glowpass);
 

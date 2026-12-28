@@ -33,6 +33,7 @@ class DefaultCubemapMaterial extends hxsl.Shader {
 		var pixelTransformedPosition:Vec3;
 		var transformedNormal:Vec3;
 		@const var doGammaRamp:Bool;
+		@const var isTranslucent:Bool;
 		@var var outReflectVec:Vec3;
 		@var var outLightVec:Vec4;
 		@var var outPos:Vec3;
@@ -63,6 +64,7 @@ class DefaultCubemapMaterial extends hxsl.Shader {
 			var inLightVec = vec3(-0.5732, 0.27536, -0.77176) * mat3(global.modelViewTranspose);
 			// inLightVec.x *= -1;
 			outLightVec.xyz = -inLightVec * objToTangentSpace;
+			outLightVec.w = step(-0.5, dot(outNormal, -inLightVec));
 
 			var cubeVertPos = input.position * cubeTrans;
 			var cubeNormal = (input.normal * cubeTrans).normalize();
@@ -73,7 +75,6 @@ class DefaultCubemapMaterial extends hxsl.Shader {
 			// p.x *= -1;
 			outPos = (p / 100.0) * objToTangentSpace;
 			outEyePos = (eyePos / 100.0) * objToTangentSpace;
-			outLightVec.w = step(-0.5, dot(outNormal, -inLightVec));
 		}
 		function fragment() {
 			var shading = vec4(1.08, 1.03, 0.90, 1);
@@ -95,6 +96,8 @@ class DefaultCubemapMaterial extends hxsl.Shader {
 			var specular = specularColor * pow(specValue, shininess);
 
 			outCol += specular * diffuse.a;
+			if (!isTranslucent)
+				outCol.a = 1;
 
 			// outCol *= 0.001;
 			// outCol += diffuse;
@@ -103,7 +106,8 @@ class DefaultCubemapMaterial extends hxsl.Shader {
 		}
 	}
 
-	public function new(diffuse, normal, shininess, specularColor, secondaryMapUvFactor, skybox, ?ambientColor:h3d.Vector) {
+	public function new(diffuse, normal, shininess, specularColor, secondaryMapUvFactor, skybox, ?ambientColor:h3d.Vector,
+			translucent = false) {
 		super();
 		this.diffuseMap = diffuse;
 		this.cubeMap = skybox;
@@ -112,6 +116,7 @@ class DefaultCubemapMaterial extends hxsl.Shader {
 		this.specularColor = specularColor;
 		this.secondaryMapUvFactor = secondaryMapUvFactor;
 		this.ambientColor = ambientColor != null ? ambientColor : new h3d.Vector(0.472, 0.424, 0.475, 1);
+		this.isTranslucent = translucent;
 		this.doGammaRamp = false;
 	}
 }

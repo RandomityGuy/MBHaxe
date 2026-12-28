@@ -159,7 +159,7 @@ class Renderer extends h3d.scene.Renderer {
 		if (!cubemapPass)
 			ProfilerUI.measure("glow", 0);
 		if (!cubemapPass || Settings.optionsSettings.reflectionDetail >= 4)
-			renderPass(defaultPass, get("glowPre"));
+			renderPass(defaultPass, get("glowPre"), backToFront);
 
 		// Glow pass
 		if (!cubemapPass || Settings.optionsSettings.reflectionDetail >= 4) {

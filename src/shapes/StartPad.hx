@@ -71,8 +71,8 @@ class StartPad extends DtsObject {
 			cubemapTex.uploadPixels(cubemapFace5.getPixels(), 0, 4);
 			cubemapTex.uploadPixels(cubemapFace6.getPixels(), 0, 5);
 
-			var shader = new shaders.DefaultCubemapMaterial(diffuseTex, normalTex, 12, new h3d.Vector(0.8, 0.8, 0.8, 1), 1, cubemapTex,
-				new h3d.Vector(0.4, 0.4, 0.5, 1));
+			var shader = new shaders.DefaultCubemapMaterial(diffuseTex, normalTex, 12, new h3d.Vector(0.8, 0.8, 0.8, 1), 1, cubemapTex, null,
+				true);
 			shader.doGammaRamp = false;
 			var dtsshader = material.mainPass.getShader(shaders.DtsTexture);
 			if (dtsshader != null)
@@ -126,6 +126,7 @@ class StartPad extends DtsObject {
 			var glowpass = material.mainPass.clone();
 			glowpass.setPassName("glow");
 			glowpass.depthTest = LessEqual;
+			glowpass.depthWrite = false;
 			glowpass.enableLights = false;
 			material.addPass(glowpass);
 

@@ -54,6 +54,7 @@ class RoundBumper extends AbstractBumper {
 
 			glowpass.setPassName("glow");
 			glowpass.depthTest = LessEqual;
+			glowpass.depthWrite = false;
 			glowpass.enableLights = false;
 			material.addPass(glowpass);
 

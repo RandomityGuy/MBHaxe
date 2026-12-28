@@ -100,6 +100,7 @@ class EndPad extends DtsObject {
 			var glowpass = material.mainPass.clone();
 			glowpass.setPassName("glow");
 			glowpass.depthTest = LessEqual;
+			glowpass.depthWrite = false;
 			glowpass.enableLights = false;
 			material.addPass(glowpass);
 
@@ -119,7 +120,7 @@ class EndPad extends DtsObject {
 			var diffuseTex = ResourceLoader.getTexture("data/shapes/pads/ringtex.png").resource;
 			diffuseTex.wrap = Repeat;
 			diffuseTex.mipMap = Nearest;
-			var shader = new shaders.DefaultNormalMaterial(diffuseTex, 14, new h3d.Vector(0.3, 0.3, 0.3, 7), 1);
+			var shader = new shaders.DefaultNormalMaterial(diffuseTex, 14, new h3d.Vector(0.3, 0.3, 0.3, 0.7), 1);
 			shader.doGammaRamp = false;
 			var dtsshader = material.mainPass.getShader(shaders.DtsTexture);
 			if (dtsshader != null)
