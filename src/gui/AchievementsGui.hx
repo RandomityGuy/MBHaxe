@@ -132,57 +132,41 @@ class AchievementsGui extends GuiImage {
 		}
 		achievementsWnd.addChild(achievementsList);
 
-		var bottomBar = new GuiControl();
-		bottomBar.position = new Vector(0, 590);
-		bottomBar.extent = new Vector(640, 200);
-		bottomBar.horizSizing = Width;
-		bottomBar.vertSizing = Bottom;
+		var bottomBar = new BottomNavBar({
+			bClick: () -> {
+				if (isPause) {
+					MarbleGame.canvas.popDialog(this);
+					MarbleGame.instance.showPauseUI();
+				} else {
+					MarbleGame.canvas.setContent(new MainMenuGui());
+				};
+			},
+			x: "Details",
+			xClick: () -> {
+				var desc = "Select an achievement from the list.";
+				var selection = curSelection;
+				switch (selection) {
+					case 0: desc = "Finish any level under par time.";
+					case 1: desc = "Complete all Beginner levels.";
+					case 2: desc = "Complete all Intermediate levels.";
+					case 3: desc = "Complete all Advanced levels.";
+					case 4: desc = "Finish all Beginner levels under par time.";
+					case 5: desc = "Finish all Intermediate levels under par time.";
+					case 6: desc = "Finish all Advanced levels under par time.";
+					case 7: desc = "Find any hidden easter egg.";
+					case 8: desc = "Find all twenty easter eggs.";
+					case 9: desc = "Get first place in a multiplayer match.";
+					case 10: desc = "Get 75 points in a multiplayer match.";
+					case 11: desc = "Collect 2,000 total points in multiplayer.";
+					case 12: desc = "Collect a blue gem in a Marble It Up! multiplayer match.";
+					case 13: desc = "Get 40 gems in any 3 of the Playground, Bowl, Concentric, Vortex Effect, Blast Club (Marble Fu Pack).";
+					case 14: desc = "Collect 50 gems in Spires (Agoraphobia pack).";
+				}
+				MarbleGame.canvas.pushDialog(new MessageBoxOkDlg(desc));
+			}
+		});
+
 		innerCtrl.addChild(bottomBar);
-
-		var backButton = new GuiXboxButton("Back", 160);
-		backButton.position = new Vector(400, 0);
-		backButton.vertSizing = Bottom;
-		backButton.horizSizing = Right;
-		backButton.gamepadAccelerator = [Settings.gamepadSettings.back];
-		backButton.accelerators = [hxd.Key.ESCAPE, hxd.Key.BACKSPACE];
-		if (isPause)
-			backButton.pressedAction = (e) -> {
-				MarbleGame.canvas.popDialog(this);
-				MarbleGame.instance.showPauseUI();
-			}
-		else
-			backButton.pressedAction = (e) -> MarbleGame.canvas.setContent(new MainMenuGui());
-		bottomBar.addChild(backButton);
-
-		var nextButton = new GuiXboxButton("Details", 160);
-		nextButton.position = new Vector(960, 0);
-		nextButton.vertSizing = Bottom;
-		nextButton.horizSizing = Right;
-		nextButton.accelerators = [hxd.Key.ENTER];
-		nextButton.gamepadAccelerator = [Settings.gamepadSettings.alt1];
-		nextButton.pressedAction = (e) -> {
-			var desc = "Select an achievement from the list.";
-			var selection = curSelection;
-			switch (selection) {
-				case 0: desc = "Finish any level under par time.";
-				case 1: desc = "Complete all Beginner levels.";
-				case 2: desc = "Complete all Intermediate levels.";
-				case 3: desc = "Complete all Advanced levels.";
-				case 4: desc = "Finish all Beginner levels under par time.";
-				case 5: desc = "Finish all Intermediate levels under par time.";
-				case 6: desc = "Finish all Advanced levels under par time.";
-				case 7: desc = "Find any hidden easter egg.";
-				case 8: desc = "Find all twenty easter eggs.";
-				case 9: desc = "Get first place in a multiplayer match.";
-				case 10: desc = "Get 75 points in a multiplayer match.";
-				case 11: desc = "Collect 2,000 total points in multiplayer.";
-				case 12: desc = "Collect a blue gem in a Marble It Up! multiplayer match.";
-				case 13: desc = "Get 40 gems in any 3 of the Playground, Bowl, Concentric, Vortex Effect, Blast Club (Marble Fu Pack).";
-				case 14: desc = "Collect 50 gems in Spires (Agoraphobia pack).";
-			}
-			MarbleGame.canvas.pushDialog(new MessageBoxOkDlg(desc));
-		};
-		bottomBar.addChild(nextButton);
 	}
 
 	public static function queueMPAchievement(mpAchFlag:Int) {

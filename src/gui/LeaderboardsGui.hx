@@ -274,57 +274,33 @@ class LeaderboardsGui extends GuiImage {
 		if (levelSelectDifficulty != "players" && levelSelectDifficulty != "customs")
 			innerCtrl.addChild(levelSelectOpts);
 
-		var bottomBar = new GuiControl();
-		bottomBar.position = new Vector(0, 590);
-		bottomBar.extent = new Vector(640, 200);
-		bottomBar.horizSizing = Width;
-		bottomBar.vertSizing = Bottom;
-		innerCtrl.addChild(bottomBar);
+		var bottomBar = new BottomNavBar({
+			bClick: () -> {
+				if (levelSelectGui)
+					if (levelSelectDifficulty == "customs")
+						MarbleGame.canvas.setContent(new SPCustomsGui());
+					else
+						MarbleGame.canvas.setContent(new LevelSelectGui(levelSelectDifficulty));
+				else
+					MarbleGame.canvas.setContent(new LeaderboardsSelectGui());
+			},
+			x: "Change View",
+			xClick: () -> {
+				scoreView = scoreView == All ? Rewind : (scoreView == Rewind ? NoRewind : All);
+				Settings.optionsSettings.currentView = cast scoreView;
+				levelSelectOpts.labelText.text.text = scoreCategories[cast(scoreView, Int)];
+				if (levelSelectDifficulty == "players") {
+					levelTitle.text.text = 'Top Players: ${scoreCategories[cast scoreView]}';
+					fetchPlayers();
+				} else
+					fetchScores();
 
-		var backButton = new GuiXboxButton("Back", 160);
-		backButton.position = new Vector(400, 0);
-		backButton.vertSizing = Bottom;
-		backButton.horizSizing = Right;
-		backButton.gamepadAccelerator = [Settings.gamepadSettings.back];
-		backButton.accelerators = [hxd.Key.ESCAPE, hxd.Key.BACKSPACE];
-		if (levelSelectGui)
-			if (levelSelectDifficulty == "customs")
-				backButton.pressedAction = (e) -> MarbleGame.canvas.setContent(new SPCustomsGui());
-			else
-				backButton.pressedAction = (e) -> MarbleGame.canvas.setContent(new LevelSelectGui(levelSelectDifficulty));
-		else {
-			backButton.pressedAction = (e) -> MarbleGame.canvas.setContent(new LeaderboardsSelectGui());
-		}
-		bottomBar.addChild(backButton);
-
-		var changeViewButton = new GuiXboxButton("Change View", 200);
-		changeViewButton.position = new Vector(560, 0);
-		changeViewButton.vertSizing = Bottom;
-		changeViewButton.horizSizing = Right;
-		changeViewButton.gamepadAccelerator = [Settings.gamepadSettings.alt1];
-		changeViewButton.pressedAction = (e) -> {
-			scoreView = scoreView == All ? Rewind : (scoreView == Rewind ? NoRewind : All);
-			Settings.optionsSettings.currentView = cast scoreView;
-			levelSelectOpts.labelText.text.text = scoreCategories[cast(scoreView, Int)];
-			if (levelSelectDifficulty == "players") {
-				levelTitle.text.text = 'Top Players: ${scoreCategories[cast scoreView]}';
-				fetchPlayers();
-			} else
-				fetchScores();
-
-			if (levelSelectDifficulty == "customs") {
-				levelTitle.text.text = 'Showing: ${scoreCategories[cast scoreView]}';
-			}
-		}
-		bottomBar.addChild(changeViewButton);
-
-		if (levelSelectDifficulty != "players" && levelSelectDifficulty != "customs") {
-			var replayButton = new GuiXboxButton("Watch Replay", 220);
-			replayButton.position = new Vector(750, 0);
-			replayButton.vertSizing = Bottom;
-			replayButton.gamepadAccelerator = [Settings.gamepadSettings.alt2];
-			replayButton.horizSizing = Right;
-			replayButton.pressedAction = (e) -> {
+				if (levelSelectDifficulty == "customs") {
+					levelTitle.text.text = 'Showing: ${scoreCategories[cast scoreView]}';
+				}
+			},
+			y: (levelSelectDifficulty != "players" && levelSelectDifficulty != "customs") ? "Watch Replay" : null,
+			yClick: (levelSelectDifficulty != "players" && levelSelectDifficulty != "customs") ? () -> {
 				Leaderboards.watchTopReplay(currentMission.path, scoreView, (b) -> {
 					if (b != null) {
 						var replayF = new Replay("");
@@ -352,9 +328,10 @@ class LeaderboardsGui extends GuiImage {
 						MarbleGame.canvas.pushDialog(new MessageBoxOkDlg("No top replay found for this level."));
 					}
 				});
-			}
-			bottomBar.addChild(replayButton);
-		}
+			} : null
+		});
+
+		innerCtrl.addChild(bottomBar);
 
 		if (levelSelectDifficulty == "players") {
 			fetchPlayers();

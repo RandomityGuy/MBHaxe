@@ -33,7 +33,7 @@ class MultiplayerLevelSelectGui extends GuiImage {
 	var innerCtrl:GuiControl;
 	var inviteVisibility:Bool = true;
 	var chatWnd:ChatCtrl;
-	var teamButton:GuiXboxButton;
+	var bottomBar:BottomNavBar;
 	var teamOption:GuiXboxOptionsList;
 
 	static var custSelected:Bool = false;
@@ -274,59 +274,24 @@ class MultiplayerLevelSelectGui extends GuiImage {
 		customListScroll.setScrollMax(customList.calculateFullHeight());
 		// playerWnd.addChild(customList);
 
-		var bottomBar = new GuiControl();
-		bottomBar.position = new Vector(0, 590);
-		bottomBar.extent = new Vector(640, 200);
-		bottomBar.horizSizing = Width;
-		bottomBar.vertSizing = Bottom;
-		innerCtrl.addChild(bottomBar);
+		var showingOptions = false;
+		var levelSelectOpts:GuiXboxOptionsList = null;
 
-		var backButton = new GuiXboxButton("Leave", 160);
-		backButton.position = new Vector(400, 0);
-		backButton.vertSizing = Bottom;
-		backButton.horizSizing = Right;
-		backButton.gamepadAccelerator = [Settings.gamepadSettings.back];
-		backButton.accelerators = [hxd.Key.ESCAPE, hxd.Key.BACKSPACE];
-		backButton.pressedAction = (e) -> {
+		var leaveFunction = () -> {
 			Net.disconnect();
 			if (Net.isHost) {
 				MarbleGame.canvas.setContent(new CreateMatchGui());
 			} else {
 				MarbleGame.canvas.setContent(new MultiplayerGui());
 			}
-		}
-		bottomBar.addChild(backButton);
-
-		var levelSelectOpts:GuiXboxOptionsList = null;
+		};
+		var readyFunction = () -> {
+			NetCommands.toggleReadiness(Net.isClient ? Net.clientId : 0);
+		};
 
 		if (Net.isHost) {
-			// ── Options panel (Invite Visibility + Game Mode) ──────────────
-			var showingOptions = false;
-
+			// Options panel
 			var optionsCollection = new GuiXboxOptionsListCollection();
-
-			var customsButton = new GuiXboxButton("Customs", 200);
-			customsButton.position = new Vector(560, 0);
-			customsButton.vertSizing = Bottom;
-			customsButton.horizSizing = Right;
-			customsButton.gamepadAccelerator = [Settings.gamepadSettings.alt1];
-			customsButton.pressedAction = (e) -> {
-				showingCustoms = !showingCustoms;
-				if (showingCustoms) {
-					innerCtrl.removeChild(playerWnd);
-					innerCtrl.addChild(custWnd);
-					if (showingOptions) {
-						showingOptions = false;
-						innerCtrl.removeChild(optionsCollection);
-					}
-				} else {
-					innerCtrl.addChild(playerWnd);
-					innerCtrl.removeChild(custWnd);
-					updateLobbyNames();
-				}
-				MarbleGame.canvas.render(MarbleGame.canvas.scene2d);
-			}
-			bottomBar.addChild(customsButton);
 
 			optionsCollection.position = new Vector(380, 160);
 			optionsCollection.extent = new Vector(815, 500);
@@ -364,73 +329,76 @@ class MultiplayerLevelSelectGui extends GuiImage {
 			teamOpt.setCurrentOption(Net.hostTeam + 1);
 			teamOption = teamOpt;
 
-			var optionsButton = new GuiXboxButton("Options", 220);
-			optionsButton.position = new Vector(750, 0);
-			optionsButton.vertSizing = Bottom;
-			optionsButton.horizSizing = Right;
-			optionsButton.gamepadAccelerator = [Settings.gamepadSettings.alt2];
-			optionsButton.pressedAction = (e) -> {
-				showingOptions = !showingOptions;
-				if (showingOptions) {
-					innerCtrl.removeChild(playerWnd);
-					innerCtrl.addChild(optionsCollection);
-					levelSelectOpts.alwaysActive = false;
-					levelSelectOpts.selected = false;
+			bottomBar = new BottomNavBar({
+				a: "Ready",
+				aClick: readyFunction,
+				b: "Leave",
+				bClick: leaveFunction,
+				x: "Customs",
+				xClick: () -> {
+					showingCustoms = !showingCustoms;
 					if (showingCustoms) {
-						showingCustoms = false;
+						innerCtrl.removeChild(playerWnd);
+						innerCtrl.addChild(custWnd);
+						if (showingOptions) {
+							showingOptions = false;
+							innerCtrl.removeChild(optionsCollection);
+						}
+					} else {
+						innerCtrl.addChild(playerWnd);
 						innerCtrl.removeChild(custWnd);
 						updateLobbyNames();
 					}
-				} else {
-					levelSelectOpts.alwaysActive = true;
-					levelSelectOpts.selected = true;
-					innerCtrl.addChild(playerWnd);
-					innerCtrl.removeChild(optionsCollection);
+					MarbleGame.canvas.render(MarbleGame.canvas.scene2d);
+				},
+				y: "Options",
+				yClick: () -> {
+					showingOptions = !showingOptions;
+					if (showingOptions) {
+						innerCtrl.removeChild(playerWnd);
+						innerCtrl.addChild(optionsCollection);
+						levelSelectOpts.alwaysActive = false;
+						levelSelectOpts.selected = false;
+						if (showingCustoms) {
+							showingCustoms = false;
+							innerCtrl.removeChild(custWnd);
+							updateLobbyNames();
+						}
+					} else {
+						levelSelectOpts.alwaysActive = true;
+						levelSelectOpts.selected = true;
+						innerCtrl.addChild(playerWnd);
+						innerCtrl.removeChild(optionsCollection);
+						updateLobbyNames();
+					}
+					MarbleGame.canvas.render(MarbleGame.canvas.scene2d);
+				}
+			});
+
+			innerCtrl.addChild(bottomBar);
+		} else {
+			bottomBar = new BottomNavBar({
+				a: "Ready",
+				aClick: readyFunction,
+				b: "Leave",
+				bClick: leaveFunction,
+				x: "Team: Auto",
+				xClick: () -> {
+					var next = switch (Net.clientTeam) {
+						case 0: 1;
+						case 1: -1;
+						default: 0;
+					}
+					NetCommands.setTeam(Net.clientId, next);
+					updateTeamButton();
+				},
+				y: "Spectate",
+				yClick: () -> {
+					NetCommands.setSpectate(Net.isHost ? 0 : Net.clientId, !Net.clientSpectate);
 					updateLobbyNames();
 				}
-				MarbleGame.canvas.render(MarbleGame.canvas.scene2d);
-			}
-			bottomBar.addChild(optionsButton);
-		} else {
-			// Show team and spectate buttons for clients
-			teamButton = new GuiXboxButton("Team: Auto", 180);
-			teamButton.position = new Vector(560, 0);
-			teamButton.vertSizing = Bottom;
-			teamButton.horizSizing = Right;
-			teamButton.gamepadAccelerator = [Settings.gamepadSettings.alt1];
-			teamButton.pressedAction = (e) -> {
-				var next = switch (Net.clientTeam) {
-					case 0: 1;
-					case 1: -1;
-					default: 0;
-				}
-				NetCommands.setTeam(Net.clientId, next);
-				updateTeamButton();
-			}
-			bottomBar.addChild(teamButton);
-
-			var spectateOpt = new GuiXboxButton("Spectate", 220);
-			spectateOpt.position = new Vector(750, 0);
-			spectateOpt.vertSizing = Bottom;
-			spectateOpt.horizSizing = Right;
-			spectateOpt.gamepadAccelerator = [Settings.gamepadSettings.alt2];
-			spectateOpt.pressedAction = (e) -> {
-				NetCommands.setSpectate(Net.isHost ? 0 : Net.clientId, !Net.clientSpectate);
-				updateLobbyNames();
-			}
-			bottomBar.addChild(spectateOpt);
+			});
 		}
-
-		var nextButton = new GuiXboxButton("Ready", 160);
-		nextButton.position = new Vector(960, 0);
-		nextButton.vertSizing = Bottom;
-		nextButton.horizSizing = Right;
-		nextButton.gamepadAccelerator = [Settings.gamepadSettings.ok];
-		nextButton.accelerators = [hxd.Key.ENTER];
-		nextButton.pressedAction = (e) -> {
-			NetCommands.toggleReadiness(Net.isClient ? Net.clientId : 0);
-		};
-		bottomBar.addChild(nextButton);
 
 		playSelectedLevel = (missionPath:String) -> {
 			var mission = MissionList.findMultiplayerMissionByPath(missionPath);
@@ -651,8 +619,8 @@ class MultiplayerLevelSelectGui extends GuiImage {
 	}
 
 	function updateTeamButton() {
-		if (teamButton != null)
-			teamButton.setText('Team: ${Net.clientTeam < 0 ? "Auto" : TeamInfo.getName(Net.clientTeam)}');
+		if (bottomBar != null && bottomBar.setXText != null && !Net.isHost)
+			bottomBar.setXText('Team: ${Net.clientTeam < 0 ? "Auto" : TeamInfo.getName(Net.clientTeam)}');
 	}
 
 	public function updateLobbyNames() {

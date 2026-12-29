@@ -333,30 +333,19 @@ class MarblePickerGui extends GuiImage {
 		}
 		innerCtrl.addChild(mbOpt);
 
-		var bottomBar = new GuiControl();
-		bottomBar.position = new Vector(0, 590);
-		bottomBar.extent = new Vector(640, 200);
-		bottomBar.horizSizing = Width;
-		bottomBar.vertSizing = Bottom;
+		var bottomBar = new BottomNavBar({
+			aClick: () -> {
+				this.bmp.visible = true;
+				mbOpt.onChangeFunc = (e) -> {
+					return false;
+				}; // Fix that marbug
+				MarbleGame.instance.setPreviewMission(prevPreview, () -> {
+					MarbleGame.canvas.setContent(new OptionsListGui());
+				}, false);
+			}
+		});
+
 		innerCtrl.addChild(bottomBar);
-
-		var backButton = new GuiXboxButton("Ok", 160);
-		backButton.position = new Vector(960, 0);
-		backButton.vertSizing = Bottom;
-		backButton.horizSizing = Right;
-		backButton.gamepadAccelerator = [Settings.gamepadSettings.ok];
-		backButton.accelerators = [hxd.Key.ENTER];
-		backButton.pressedAction = (e) -> {
-			this.bmp.visible = true;
-			mbOpt.onChangeFunc = (e) -> {
-				return false;
-			}; // Fix that marbug
-			MarbleGame.instance.setPreviewMission(prevPreview, () -> {
-				MarbleGame.canvas.setContent(new OptionsListGui());
-			}, false);
-		};
-
-		bottomBar.addChild(backButton);
 	}
 
 	override function onResize(width:Int, height:Int) {

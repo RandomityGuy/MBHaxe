@@ -136,21 +136,13 @@ class ImportExportGui extends GuiImage {
 			#end
 		});
 
-		var bottomBar = new GuiControl();
-		bottomBar.position = new Vector(0, 590);
-		bottomBar.extent = new Vector(640, 200);
-		bottomBar.horizSizing = Width;
-		bottomBar.vertSizing = Bottom;
-		innerCtrl.addChild(bottomBar);
+		var bottomBar = new BottomNavBar({
+			bClick: () -> {
+				MarbleGame.canvas.setContent(new OptionsListGui(false));
+			}
+		});
 
-		var backButton = new GuiXboxButton("Back", 160);
-		backButton.position = new Vector(400, 0);
-		backButton.vertSizing = Bottom;
-		backButton.horizSizing = Right;
-		backButton.gamepadAccelerator = [Settings.gamepadSettings.back];
-		backButton.accelerators = [hxd.Key.ESCAPE, hxd.Key.BACKSPACE];
-		backButton.pressedAction = (e) -> MarbleGame.canvas.setContent(new OptionsListGui(false));
-		bottomBar.addChild(backButton);
+		innerCtrl.addChild(bottomBar);
 	}
 
 	override function onResize(width:Int, height:Int) {

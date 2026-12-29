@@ -110,47 +110,32 @@ class ReplayCenterGui extends GuiImage {
 		scrollCtrl.addChild(replayListCtrl);
 		scrollCtrl.setScrollMax(replayListCtrl.calculateFullHeight());
 
-		var bottomBar = new GuiControl();
-		bottomBar.position = new Vector(0, 590);
-		bottomBar.extent = new Vector(640, 200);
-		bottomBar.horizSizing = Width;
-		bottomBar.vertSizing = Bottom;
-		innerCtrl.addChild(bottomBar);
-
-		var backButton = new GuiXboxButton("Back", 160);
-		backButton.position = new Vector(400, 0);
-		backButton.vertSizing = Bottom;
-		backButton.horizSizing = Right;
-		backButton.gamepadAccelerator = [Settings.gamepadSettings.back];
-		backButton.accelerators = [hxd.Key.ESCAPE, hxd.Key.BACKSPACE];
-		backButton.pressedAction = (e) -> MarbleGame.canvas.setContent(new MainMenuGui());
-		bottomBar.addChild(backButton);
-
-		var nextButton = new GuiXboxButton("Play", 160);
-		nextButton.position = new Vector(960, 0);
-		nextButton.vertSizing = Bottom;
-		nextButton.horizSizing = Right;
-		nextButton.gamepadAccelerator = [Settings.gamepadSettings.ok];
-		nextButton.accelerators = [hxd.Key.ENTER];
-		nextButton.pressedAction = (e) -> {
-			if (selectedIdx != -1) {
-				var repl = replayList[selectedIdx];
-				if (repl.readFull()) {
-					var repmis = repl.mission;
-					if (!StringTools.contains(repmis, "data/"))
-						repmis = "data/" + repmis;
-					var mi = repl.customId == 0 ? MissionList.missions.get(repmis) : Marbleland.missions.get(repl.customId);
-					if (mi.isClaMission) {
-						mi.download(() -> {
+		var bottomBar = new BottomNavBar({
+			a: "Play",
+			aClick: () -> {
+				if (selectedIdx != -1) {
+					var repl = replayList[selectedIdx];
+					if (repl.readFull()) {
+						var repmis = repl.mission;
+						if (!StringTools.contains(repmis, "data/"))
+							repmis = "data/" + repmis;
+						var mi = repl.customId == 0 ? MissionList.missions.get(repmis) : Marbleland.missions.get(repl.customId);
+						if (mi.isClaMission) {
+							mi.download(() -> {
+								MarbleGame.instance.watchMissionReplay(mi, repl, ReplayCenterGui);
+							});
+						} else {
 							MarbleGame.instance.watchMissionReplay(mi, repl, ReplayCenterGui);
-						});
-					} else {
-						MarbleGame.instance.watchMissionReplay(mi, repl, ReplayCenterGui);
+						}
 					}
 				}
-			}
-		};
-		bottomBar.addChild(nextButton);
+			},
+			bClick: () -> {
+				MarbleGame.canvas.setContent(new MainMenuGui());
+			},
+		});
+
+		innerCtrl.addChild(bottomBar);
 	}
 
 	override function onResize(width:Int, height:Int) {

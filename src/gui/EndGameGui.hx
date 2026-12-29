@@ -22,12 +22,12 @@ class EndGameGui extends GuiImage {
 	var mission:Mission;
 	var innerCtrl:GuiControl;
 	var endGameWnd:GuiImage;
-	var retryFunc:GuiControl->Void;
-	var continueFunc:GuiControl->Void;
+	var retryFunc:() -> Void;
+	var continueFunc:() -> Void;
 
 	var scoreSubmitted:Bool = false;
 
-	public function new(continueFunc:GuiControl->Void, restartFunc:GuiControl->Void, mission:Mission, score:Float, scoreType:ScoreType, replay:Replay) {
+	public function new(continueFunc:() -> Void, restartFunc:() -> Void, mission:Mission, score:Float, scoreType:ScoreType, replay:Replay) {
 		var res = ResourceLoader.getImage("data/ui/xbox/BG_fadeOutSoftEdge.png").resource.toTile();
 		super(res);
 		this.horizSizing = Width;
@@ -163,27 +163,20 @@ class EndGameGui extends GuiImage {
 		}
 		endGameWnd.addChild(egResultRight);
 
-		var bottomBar = new GuiControl();
-		bottomBar.position = new Vector(0, 590);
-		bottomBar.extent = new Vector(640, 200);
-		bottomBar.horizSizing = Width;
-		bottomBar.vertSizing = Bottom;
-		innerCtrl.addChild(bottomBar);
-
-		if (!Net.isMP || Net.isHost) {
-			var retryButton = new GuiXboxButton("Retry", 160);
-			retryButton.position = new Vector(400, 0);
-			retryButton.vertSizing = Bottom;
-			retryButton.horizSizing = Right;
-			retryButton.gamepadAccelerator = [Settings.gamepadSettings.back];
-			retryButton.accelerators = [hxd.Key.ESCAPE, hxd.Key.BACKSPACE];
-			retryButton.pressedAction = (e) -> {
+		var bottomBar = new BottomNavBar({
+			a: (!mission.isLocal) ? "Next" : null,
+			aClick: (!mission.isLocal) ? () -> {
 				if (MarbleGame.canvas.children.length == 1)
-					restartFunc(retryButton);
-			}
+					continueFunc();
+			} : null,
+			b: (!Net.isMP || Net.isHost) ? "Retry" : null,
+			bClick: (!Net.isMP || Net.isHost) ? () -> {
+				if (MarbleGame.canvas.children.length == 1)
+					restartFunc();
+			} : null
+		});
 
-			bottomBar.addChild(retryButton);
-		}
+		innerCtrl.addChild(bottomBar);
 
 		// var lbButton = new GuiXboxButton("Leaderboard", 220);
 		// lbButton.position = new Vector(750, 0);
@@ -191,19 +184,6 @@ class EndGameGui extends GuiImage {
 		// lbButton.horizSizing = Right;
 		// bottomBar.addChild(lbButton);
 
-		if (!mission.isLocal) {
-			var nextButton = new GuiXboxButton("Next", 160);
-			nextButton.position = new Vector(960, 0);
-			nextButton.vertSizing = Bottom;
-			nextButton.horizSizing = Right;
-			nextButton.gamepadAccelerator = [Settings.gamepadSettings.ok];
-			nextButton.accelerators = [hxd.Key.ENTER];
-			nextButton.pressedAction = (e) -> {
-				if (MarbleGame.canvas.children.length == 1)
-					continueFunc(nextButton);
-			}
-			bottomBar.addChild(nextButton);
-		}
 		var rewindUsed = MarbleGame.instance.world.rewindUsed;
 		var cheatsUsed = MarbleGame.instance.world.cheatsUsed;
 

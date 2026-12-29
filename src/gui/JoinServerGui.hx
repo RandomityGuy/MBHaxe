@@ -185,32 +185,17 @@ class JoinServerGui extends GuiImage {
 		numpadCtrl.addChild(ok);
 
 		// Bottom bar
-		var bottomBar = new GuiControl();
-		bottomBar.position = new Vector(0, 590);
-		bottomBar.extent = new Vector(640, 200);
-		bottomBar.horizSizing = Width;
-		bottomBar.vertSizing = Bottom;
+		var bottomBar = new BottomNavBar({
+			a: "Go",
+			aClick: () -> {
+				joinFunc();
+			},
+			bClick: () -> {
+				MarbleGame.canvas.setContent(new MultiplayerGui());
+			}
+		});
+
 		innerCtrl.addChild(bottomBar);
-
-		var backButton = new GuiXboxButton("Back", 160);
-		backButton.position = new Vector(400, 0);
-		backButton.vertSizing = Bottom;
-		backButton.horizSizing = Right;
-		backButton.gamepadAccelerator = [Settings.gamepadSettings.back];
-		backButton.accelerators = [hxd.Key.ESCAPE, hxd.Key.BACKSPACE];
-		backButton.pressedAction = (e) -> {
-			MarbleGame.canvas.setContent(new MultiplayerGui());
-		}
-		bottomBar.addChild(backButton);
-
-		var goButton = new GuiXboxButton("Go", 160);
-		goButton.position = new Vector(960, 0);
-		goButton.vertSizing = Bottom;
-		goButton.horizSizing = Right;
-		goButton.gamepadAccelerator = [Settings.gamepadSettings.ok];
-		goButton.accelerators = [hxd.Key.ENTER];
-		goButton.pressedAction = (e) -> joinFunc();
-		bottomBar.addChild(goButton);
 	}
 
 	override function onResize(width:Int, height:Int) {

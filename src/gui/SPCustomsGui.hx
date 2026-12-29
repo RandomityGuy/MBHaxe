@@ -155,51 +155,26 @@ class SPCustomsGui extends GuiImage {
 			cycleSorting();
 		};
 
-		var bottomBar = new GuiControl();
-		bottomBar.position = new Vector(0, 590);
-		bottomBar.extent = new Vector(640, 200);
-		bottomBar.horizSizing = Width;
-		bottomBar.vertSizing = Bottom;
+		var bottomBar = new BottomNavBar({
+			a: "Play",
+			aClick: () -> {
+				MarbleGame.instance.playMission(curMission);
+			},
+			bClick: () -> {
+				MarbleGame.canvas.setContent(new DifficultySelectGui());
+			},
+			x: "Record",
+			xClick: () -> {
+				MarbleGame.instance.toRecord = true;
+				MarbleGame.canvas.pushDialog(new MessageBoxOkDlg("The next mission you play will be recorded."));
+			},
+			y: "Leaderboard",
+			yClick: () -> {
+				MarbleGame.canvas.setContent(new LeaderboardsGui(curMission.id, "customs", true));
+			}
+		});
+
 		innerCtrl.addChild(bottomBar);
-
-		var backButton = new GuiXboxButton("Back", 160);
-		backButton.position = new Vector(400, 0);
-		backButton.vertSizing = Bottom;
-		backButton.horizSizing = Right;
-		backButton.gamepadAccelerator = [Settings.gamepadSettings.back];
-		backButton.accelerators = [hxd.Key.ESCAPE, hxd.Key.BACKSPACE];
-		backButton.pressedAction = (e) -> MarbleGame.canvas.setContent(new DifficultySelectGui());
-		bottomBar.addChild(backButton);
-
-		var recordButton = new GuiXboxButton("Record", 200);
-		recordButton.position = new Vector(560, 0);
-		recordButton.vertSizing = Bottom;
-		recordButton.horizSizing = Right;
-		recordButton.gamepadAccelerator = [Settings.gamepadSettings.alt1];
-		recordButton.pressedAction = (e) -> {
-			MarbleGame.instance.toRecord = true;
-			MarbleGame.canvas.pushDialog(new MessageBoxOkDlg("The next mission you play will be recorded."));
-		}
-		bottomBar.addChild(recordButton);
-
-		var lbButton = new GuiXboxButton("Leaderboard", 220);
-		lbButton.position = new Vector(750, 0);
-		lbButton.vertSizing = Bottom;
-		lbButton.gamepadAccelerator = [Settings.gamepadSettings.alt2];
-		lbButton.horizSizing = Right;
-		lbButton.pressedAction = (e) -> MarbleGame.canvas.setContent(new LeaderboardsGui(curMission.id, "customs", true));
-		bottomBar.addChild(lbButton);
-
-		var nextButton = new GuiXboxButton("Play", 160);
-		nextButton.position = new Vector(960, 0);
-		nextButton.vertSizing = Bottom;
-		nextButton.horizSizing = Right;
-		nextButton.accelerators = [hxd.Key.ENTER];
-		nextButton.gamepadAccelerator = [Settings.gamepadSettings.alt1];
-		nextButton.pressedAction = (e) -> {
-			MarbleGame.instance.playMission(curMission);
-		};
-		bottomBar.addChild(nextButton);
 
 		var levelWnd = new GuiImage(ResourceLoader.getResource("data/ui/xbox/levelPreviewWindow.png", ResourceLoader.getImage, this.imageResources).toTile());
 		levelWnd.position = new Vector(555, 469);

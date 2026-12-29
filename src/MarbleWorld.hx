@@ -122,6 +122,8 @@ import modes.GameMode.GameModeFactory;
 import src.Renderer;
 import src.Analytics;
 import src.Debug;
+import src.LocalLevelLoader;
+import src.PlaytestPointManager;
 
 class MarbleWorld extends Scheduler {
 	public var collisionWorld:CollisionWorld;
@@ -2372,7 +2374,7 @@ class MarbleWorld extends Scheduler {
 		if (Util.isTouchDevice()) {
 			MarbleGame.instance.touchInput.setControlsEnabled(false);
 		}
-		egg = new EndGameGui((sender) -> {
+		egg = new EndGameGui(() -> {
 			if (Util.isTouchDevice()) {
 				MarbleGame.instance.touchInput.hideControls(@:privateAccess this.playGui.playGuiCtrl);
 			}
@@ -2411,7 +2413,7 @@ class MarbleWorld extends Scheduler {
 			} else {
 				endGameCode();
 			}
-		}, (sender) -> {
+		}, () -> {
 			var restartGameCode = () -> {
 				MarbleGame.canvas.popDialog(egg);
 				playGui.setGuiVisibility(true);

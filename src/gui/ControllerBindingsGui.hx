@@ -179,27 +179,18 @@ class ControllerBindingsGui extends GuiImage {
 			remapFunc("Rewind", (key) -> Settings.gamepadSettings.rewind[0] = key, b12);
 		}
 
-		var bottomBar = new GuiControl();
-		bottomBar.position = new Vector(0, 590);
-		bottomBar.extent = new Vector(640, 200);
-		bottomBar.horizSizing = Width;
-		bottomBar.vertSizing = Bottom;
-		innerCtrl.addChild(bottomBar);
-
-		var backButton = new GuiXboxButton("Back", 160);
-		backButton.position = new Vector(400, 0);
-		backButton.vertSizing = Bottom;
-		backButton.horizSizing = Right;
-		backButton.gamepadAccelerator = ["B"];
-		backButton.accelerators = [hxd.Key.ESCAPE, hxd.Key.BACKSPACE];
-		if (pauseGui)
-			backButton.pressedAction = (e) -> {
-				MarbleGame.canvas.popDialog(this);
-				MarbleGame.canvas.pushDialog(new InputSelectGui(true));
+		var bottomBar = new BottomNavBar({
+			bClick: () -> {
+				if (pauseGui) {
+					MarbleGame.canvas.popDialog(this);
+					MarbleGame.canvas.pushDialog(new InputSelectGui(true));
+				} else {
+					MarbleGame.canvas.setContent(new InputSelectGui());
+				};
 			}
-		else
-			backButton.pressedAction = (e) -> MarbleGame.canvas.setContent(new InputSelectGui());
-		bottomBar.addChild(backButton);
+		});
+
+		innerCtrl.addChild(bottomBar);
 	}
 
 	override function update(dt:Float, mouseState:MouseState) {
