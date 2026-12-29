@@ -275,6 +275,14 @@ class GuiTextListCtrl extends GuiControl {
 		redrawSelectionRect(hittestrect);
 	}
 
+	public function getScrollPercentage() {
+		var viewportHeight = this.getHitTestRect(false).extent.y;
+		var scrollRange = this.calculateFullHeight() - viewportHeight;
+		if (scrollRange <= 0)
+			return 0.0;
+		return Math.max(0, Math.min(1, this.scroll / scrollRange));
+	}
+
 	public override function update(dt:Float, mouseState:MouseState) {
 		super.update(dt, mouseState);
 
@@ -313,6 +321,14 @@ class GuiTextListCtrl extends GuiControl {
 				// Scroll down
 				this.scroll = (font.size + 4 * Settings.uiScale) * _prevSelected;
 				this.onScroll(0, this.scroll);
+			}
+
+			// Update the texts
+			for (i in 0...textObjs.length) {
+				var selected = i == this._prevSelected;
+				var text = textObjs[i];
+				text.textColor = selected ? selectedColor : textColor;
+				// fill color = 0xC8C8C8
 			}
 		}
 
