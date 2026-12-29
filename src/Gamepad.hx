@@ -7,6 +7,8 @@ import src.Settings;
 class Gamepad {
 	public static var gamepad:Pad = Pad.createDummy();
 
+	public static var gamepadConnected = false;
+
 	public static function init() {
 		Pad.wait(onPad);
 	}
@@ -17,8 +19,10 @@ class Gamepad {
 		pad.onDisconnect = function() {
 			Console.log("Gamepad disconnected");
 			gamepad = Pad.createDummy();
+			gamepadConnected = false;
 		}
 		gamepad = pad;
+		gamepadConnected = true;
 	}
 
 	public static function getId(name:String) {

@@ -66,6 +66,7 @@ class GuiControl {
 	var _flow:Flow;
 
 	var _manualScroll = false;
+	var clipChildren = true;
 
 	// var _border:h2d.Graphics = null;
 
@@ -97,7 +98,7 @@ class GuiControl {
 		this._flow.borderHeight = cast rrect.extent.y;
 		this._flow.borderRight = cast rrect.extent.x;
 		this._flow.borderBottom = cast rrect.extent.y;
-		this._flow.overflow = Hidden;
+		this._flow.overflow = clipChildren ? Hidden : Limit;
 		this._flow.multiline = true;
 		if (parent != null) {
 			var props = parent.getProperties(this._flow);
