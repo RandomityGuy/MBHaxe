@@ -80,6 +80,8 @@ class Marbleland {
 			mission.ultimateTime = missionData.ultimateTime != null ? missionData.ultimateTime / 1000 : 0;
 			mission.hasEgg = missionData.hasEgg;
 			mission.isClaMission = true;
+			mission.addedAt = missionData.addedAt;
+			mission.curationScore = missionData.curationScore != null ? missionData.curationScore : 0;
 			mission.customSource = "Marbleland";
 			mission.gameMode = missionData.gameMode;
 
@@ -126,5 +128,21 @@ class Marbleland {
 		}), (e) -> {
 			cb(null);
 		});
+	}
+
+	public static function getMissionList(sortMode:String):Array<Mission> {
+		switch (sortMode) {
+			case "relevant":
+				var filtered = ultraMissions.filter(x -> x.curationScore > -2);
+				filtered.sort((x, y) -> x.addedAt > y.addedAt ? -1 : (x.addedAt < y.addedAt ? 1 : 0));
+				return filtered;
+			case "all":
+				var copy = ultraMissions.copy();
+				copy.sort((x, y) -> x.addedAt > y.addedAt ? -1 : (x.addedAt < y.addedAt ? 1 : 0));
+				return copy;
+			case "alphabetical":
+				return ultraMissions;
+		}
+		return ultraMissions;
 	}
 }

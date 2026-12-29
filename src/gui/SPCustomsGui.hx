@@ -1,5 +1,7 @@
 package gui;
 
+import src.Gamepad;
+import gui.GuiControl.MouseState;
 import modes.GameMode.ScoreType;
 import src.Marbleland;
 import src.Console;
@@ -20,6 +22,15 @@ class SPCustomsGui extends GuiImage {
 	var serverWnd:GuiImage;
 
 	static var currentScrollPosition:Float = 0;
+
+	#if js
+	var previewTimeoutHandle:Option<Int> = None;
+	#end
+	#if hl
+	var previewToken:Int = 0;
+	#end
+
+	var cycleSorting:() -> Void;
 
 	public function new() {
 		var res = ResourceLoader.getImage("data/ui/xbox/BG_fadeOutSoftEdge.png").resource.toTile();
@@ -59,31 +70,90 @@ class SPCustomsGui extends GuiImage {
 		custWnd.horizSizing = Right;
 		custWnd.vertSizing = Bottom;
 		custWnd.position = new Vector(330, 58);
-		custWnd.extent = new Vector(640, 330);
+		custWnd.extent = new Vector(500, 380);
 		innerCtrl.addChild(custWnd);
+
+		var previewWnd = new GuiImage(ResourceLoader.getResource("data/ui/xbox/helpWindow.png", ResourceLoader.getImage, this.imageResources).toTile());
+		previewWnd.horizSizing = Right;
+		previewWnd.vertSizing = Bottom;
+		previewWnd.position = new Vector(830, 58);
+		previewWnd.extent = new Vector(300, 250);
+		innerCtrl.addChild(previewWnd);
+
+		var temprev = new hxd.BitmapData(1, 1);
+		temprev.setPixel(0, 0, 0);
+		var tmpprevtile = h2d.Tile.fromBitmap(temprev);
+
+		var pmPreview = new GuiImage(tmpprevtile);
+		pmPreview.position = new Vector(15, 16);
+		pmPreview.extent = new Vector(270, 164); // 256, 194
+
+		previewWnd.addChild(pmPreview);
+
+		var authorText = new GuiMLText(arial14, null);
+		authorText.position = new Vector(15, 183);
+		authorText.extent = new Vector(270, 75);
+		previewWnd.addChild(authorText);
+
+		var descWnd = new GuiImage(ResourceLoader.getResource("data/ui/xbox/helpWindow.png", ResourceLoader.getImage, this.imageResources).toTile());
+		descWnd.horizSizing = Right;
+		descWnd.vertSizing = Bottom;
+		descWnd.position = new Vector(830, 308);
+		descWnd.extent = new Vector(300, 130);
+		innerCtrl.addChild(descWnd);
+
+		var descText = new GuiMLText(arial14, null);
+		descText.position = new Vector(15, 16);
+		descText.extent = new Vector(270, 75);
+		descWnd.addChild(descText);
 
 		var customListScroll = new GuiConsoleScrollCtrl(ResourceLoader.getResource("data/ui/common/osxscroll.png", ResourceLoader.getImage, this.imageResources)
 			.toTile());
-		customListScroll.position = new Vector(25, 22);
-		customListScroll.extent = new Vector(600, 280);
+		customListScroll.position = new Vector(25, 42);
+		customListScroll.extent = new Vector(460, 310);
 		customListScroll.scrollToBottom = false;
 		custWnd.addChild(customListScroll);
 
-		var ultraMissions = Marbleland.ultraMissions;
+		var sortMode = 0; // 0 - relevant, 1 - all, 2 - alphabetical
+
+		var ultraMissions = Marbleland.getMissionList(["relevant", "all", "alphabetical"][sortMode]);
+
+		var customListHeader = new GuiMLText(arial14, null);
+		customListHeader.position = new Vector(25, 22);
+		customListHeader.extent = new Vector(370, 30);
+		customListHeader.text.text = '<offset value="0">Title</offset><offset value="250">Sort:</offset><offset value="310"><a href="sortChange"><font color="#F29515">Relevant</font></a></offset>';
+		custWnd.addChild(customListHeader);
 
 		var curMission = ultraMissions[0];
 
-		var customList = new GuiTextListCtrl(arial14, ultraMissions.map(x -> '${x.title} by ${x.artist}'), 0xFFFFFF);
+		var customList = new GuiTextListCtrl(arial14, ultraMissions.map(x -> x.title), 0xFFFFFF);
 		var custSelectedIdx = 0;
 		customList.selectedColor = 0xF29515;
 		customList.selectedFillColor = 0x858585;
 		customList.textColor = 0xFFFFFF;
 		customList.position = new Vector(0, 0);
-		customList.extent = new Vector(550, 2880);
+		customList.extent = new Vector(440, 2880);
 		customList.scrollable = true;
 		customListScroll.addChild(customList);
 		customListScroll.setScrollMax(customList.calculateFullHeight());
 		customListScroll.setScrollPercentage(currentScrollPosition);
+
+		cycleSorting = () -> {
+			sortMode = (sortMode + 1) % 3;
+			ultraMissions = Marbleland.getMissionList(["relevant", "all", "alphabetical"][sortMode]);
+
+			var txt = ["Relevant", "All", "Alphabetical"][sortMode];
+
+			currentScrollPosition = 0;
+			customListHeader.text.text = '<offset value="0">Title</offset><offset value="250">Sort:</offset><offset value="310"><a href="sortChange"><font color="#F29515">${txt}</font></a></offset>';
+			customList.setTexts(ultraMissions.map(x -> x.title));
+			customListScroll.setScrollMax(customList.calculateFullHeight());
+			customListScroll.setScrollPercentage(currentScrollPosition);
+		}
+
+		customListHeader.text.onHyperlink = (link) -> {
+			cycleSorting();
+		};
 
 		var bottomBar = new GuiControl();
 		bottomBar.position = new Vector(0, 590);
@@ -204,6 +274,43 @@ class SPCustomsGui extends GuiImage {
 				levelInfoLeft.text.text = '<p align="right"><font color="#EBEBEB">My Best Score:</font></p>';
 				levelInfoMid.text.text = '<p align="left"><font color="${scoreColor}">${scoreDisp}</font></p>';
 			}
+			descText.text.text = StringTools.htmlEscape(curMission.description);
+			authorText.text.text = "By " + StringTools.htmlEscape(curMission.artist);
+
+			#if js
+			switch (previewTimeoutHandle) {
+				case None:
+					previewTimeoutHandle = Some(js.Browser.window.setTimeout(() -> {
+						var prevpath = currentMission.getPreviewImage(prevImg -> {
+							pmPreview.bmp.tile = prevImg;
+						});
+						if (prevpath != pmPreview.bmp.tile.getTexture().name) {
+							pmPreview.bmp.tile = tmpprevtile;
+						}
+					}, 75));
+				case Some(previewTimeoutHandle_id):
+					js.Browser.window.clearTimeout(previewTimeoutHandle_id);
+					previewTimeoutHandle = Some(js.Browser.window.setTimeout(() -> {
+						var prevpath = currentMission.getPreviewImage(prevImg -> {
+							pmPreview.bmp.tile = prevImg;
+						});
+						if (prevpath != pmPreview.bmp.tile.getTexture().name) {
+							pmPreview.bmp.tile = tmpprevtile;
+						}
+					}, 75));
+			}
+			#end
+			#if hl
+			var pTok = previewToken++;
+			var prevpath = curMission.getPreviewImage(prevImg -> {
+				if (pTok + 1 != previewToken)
+					return;
+				pmPreview.bmp.tile = prevImg;
+			}); // Shit be sync
+			if (prevpath != pmPreview.bmp.tile.getTexture().name) {
+				pmPreview.bmp.tile = tmpprevtile;
+			}
+			#end
 			return true;
 		}
 
@@ -219,6 +326,8 @@ class SPCustomsGui extends GuiImage {
 		innerCtrl.addChild(levelSelectOpts);
 
 		customList.onSelectedFunc = (idx) -> {
+			if (idx < 0)
+				idx = 0;
 			setLevel(idx);
 			levelSelectOpts.setCurrentOption(idx);
 			currentScrollPosition = customListScroll.getScrollPercentage();
@@ -235,5 +344,13 @@ class SPCustomsGui extends GuiImage {
 		innerCtrl.extent = new Vector(640 - subX, 480 - subY);
 
 		super.onResize(width, height);
+	}
+
+	override function update(dt:Float, mouseState:MouseState) {
+		super.update(dt, mouseState);
+
+		if (Gamepad.isPressed(["back"])) {
+			cycleSorting();
+		}
 	}
 }

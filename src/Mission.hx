@@ -51,6 +51,14 @@ class Mission {
 	public var marbleAttributes:Map<String, String>;
 	public var customSource:String; // Marbleland or MPCustom
 	public var gameMode:String;
+	public var curationScore:Int;
+
+	#if hl
+	public var addedAt:haxe.Int64;
+	#end
+	#if js
+	public var addedAt:Int;
+	#end
 
 	var next:Mission;
 
@@ -210,26 +218,28 @@ class Mission {
 			onLoaded(Tile.fromBitmap(img));
 			return null;
 		} else {
-			if (_previewRequest != null #if sys && !_previewRequest.fulfilled #end) {
-				Http.cancel(_previewRequest); // Cancel the previous request to save dequeing
-			}
-			if (_previewCache.exists(this)) {
-				var t = _previewCache.get(this);
-				onLoaded(t);
-				return t.getTexture().name;
-			}
-			_previewRequest = Marbleland.getMissionImage(this.id, (im) -> {
-				if (im != null) {
-					var t = im.toTile();
-					_previewCache.set(this, t);
-					onLoaded(t);
-				} else {
-					Console.error("Preview image not found for " + this.path);
-					var img = new BitmapData(1, 1);
-					img.setPixel(0, 0, 0);
-					onLoaded(Tile.fromBitmap(img));
+			if (this.customSource == "Marbleland") {
+				if (_previewRequest != null #if sys && !_previewRequest.fulfilled #end) {
+					Http.cancel(_previewRequest); // Cancel the previous request to save dequeing
 				}
-			});
+				if (_previewCache.exists(this)) {
+					var t = _previewCache.get(this);
+					onLoaded(t);
+					return t.getTexture().name;
+				}
+				_previewRequest = Marbleland.getMissionImage(this.id, (im) -> {
+					if (im != null) {
+						var t = im.toTile();
+						_previewCache.set(this, t);
+						onLoaded(t);
+					} else {
+						Console.error("Preview image not found for " + this.path);
+						var img = new BitmapData(1, 1);
+						img.setPixel(0, 0, 0);
+						onLoaded(Tile.fromBitmap(img));
+					}
+				});
+			}
 
 			return null;
 		}
