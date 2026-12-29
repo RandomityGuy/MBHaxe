@@ -107,31 +107,20 @@ class InputOptionsGui extends GuiImage {
 		}, 0.5, 118);
 		idOpt.setCurrentOption(Std.int(Util.clamp(Math.floor(((Settings.gamepadSettings.outerDeadzone - 0.5) / 0.5) * 10), 0, 10)));
 
-		var bottomBar = new GuiControl();
-		bottomBar.position = new Vector(0, 590);
-		bottomBar.extent = new Vector(640, 200);
-		bottomBar.horizSizing = Width;
-		bottomBar.vertSizing = Bottom;
-		innerCtrl.addChild(bottomBar);
-
-		var backButton = new GuiXboxButton("Ok", 160);
-		backButton.position = new Vector(960, 0);
-		backButton.vertSizing = Bottom;
-		backButton.horizSizing = Right;
-		backButton.gamepadAccelerator = [Settings.gamepadSettings.ok];
-		backButton.accelerators = [hxd.Key.ENTER];
-		if (pauseGui)
-			backButton.pressedAction = (e) -> {
-				Settings.applySettings();
-				MarbleGame.canvas.popDialog(this);
-				MarbleGame.canvas.pushDialog(new OptionsListGui(true));
+		var bottomBar = new BottomNavBar({
+			aClick: () -> {
+				if (pauseGui) {
+					Settings.applySettings();
+					MarbleGame.canvas.popDialog(this);
+					MarbleGame.canvas.pushDialog(new OptionsListGui(true));
+				} else {
+					Settings.applySettings();
+					MarbleGame.canvas.setContent(new OptionsListGui());
+				};
 			}
-		else
-			backButton.pressedAction = (e) -> {
-				Settings.applySettings();
-				MarbleGame.canvas.setContent(new OptionsListGui());
-			};
-		bottomBar.addChild(backButton);
+		});
+
+		innerCtrl.addChild(bottomBar);
 	}
 
 	override function onResize(width:Int, height:Int) {

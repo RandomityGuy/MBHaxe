@@ -61,21 +61,13 @@ class VersionGui extends GuiImage {
 		var arial14big = arial14b.toSdfFont(cast 30 * Settings.uiScale, h2d.Font.SDFChannel.MultiChannel);
 		var arial14med = arial14b.toSdfFont(cast 26 * Settings.uiScale, h2d.Font.SDFChannel.MultiChannel);
 
-		var bottomBar = new GuiControl();
-		bottomBar.position = new Vector(0, 590);
-		bottomBar.extent = new Vector(640, 200);
-		bottomBar.horizSizing = Width;
-		bottomBar.vertSizing = Bottom;
-		innerCtrl.addChild(bottomBar);
+		var bottomBar = new BottomNavBar({
+			aClick: () -> {
+				MarbleGame.canvas.setContent(new MainMenuGui());
+			}
+		});
 
-		var backButton = new GuiXboxButton("Ok", 160);
-		backButton.position = new Vector(960, 0);
-		backButton.vertSizing = Bottom;
-		backButton.horizSizing = Right;
-		backButton.gamepadAccelerator = [Settings.gamepadSettings.ok];
-		backButton.accelerators = [hxd.Key.ENTER];
-		backButton.pressedAction = (e) -> MarbleGame.canvas.setContent(new MainMenuGui());
-		bottomBar.addChild(backButton);
+		innerCtrl.addChild(bottomBar);
 
 		var textCtrl = new GuiConsoleScrollCtrl(ResourceLoader.getResource("data/ui/common/osxscroll.png", ResourceLoader.getImage, this.imageResources)
 			.toTile());

@@ -92,33 +92,18 @@ class CreateMatchGui extends GuiImage {
 			return true;
 		}, 0.5, 118);
 
-		var bottomBar = new GuiControl();
-		bottomBar.position = new Vector(0, 590);
-		bottomBar.extent = new Vector(640, 200);
-		bottomBar.horizSizing = Width;
-		bottomBar.vertSizing = Bottom;
+		var bottomBar = new BottomNavBar({
+			a: "Go",
+			aClick: () -> {
+				Net.hostServer('${Settings.highscoreName}\'s Server', maxPlayers, privateSlots, privateGame, () -> {
+					MarbleGame.canvas.setContent(new MultiplayerLevelSelectGui(true));
+				});
+			},
+			bClick: () -> {
+				MarbleGame.canvas.setContent(new MultiplayerGui());
+			}
+		});
+
 		innerCtrl.addChild(bottomBar);
-
-		var backButton = new GuiXboxButton("Back", 160);
-		backButton.position = new Vector(400, 0);
-		backButton.vertSizing = Bottom;
-		backButton.horizSizing = Right;
-		backButton.gamepadAccelerator = [Settings.gamepadSettings.back];
-		backButton.accelerators = [hxd.Key.ESCAPE, hxd.Key.BACKSPACE];
-		backButton.pressedAction = (e) -> MarbleGame.canvas.setContent(new MultiplayerGui());
-		bottomBar.addChild(backButton);
-
-		var nextButton = new GuiXboxButton("Go", 160);
-		nextButton.position = new Vector(960, 0);
-		nextButton.vertSizing = Bottom;
-		nextButton.horizSizing = Right;
-		nextButton.gamepadAccelerator = [Settings.gamepadSettings.ok];
-		nextButton.accelerators = [hxd.Key.ENTER];
-		nextButton.pressedAction = (e) -> {
-			Net.hostServer('${Settings.highscoreName}\'s Server', maxPlayers, privateSlots, privateGame, () -> {
-				MarbleGame.canvas.setContent(new MultiplayerLevelSelectGui(true));
-			});
-		};
-		bottomBar.addChild(nextButton);
 	}
 }

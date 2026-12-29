@@ -97,43 +97,23 @@ class TouchOptionsGui extends GuiImage {
 
 		hideCtrls.setCurrentOption(Settings.touchSettings.hideControls ? 1 : 0);
 
-		var bottomBar = new GuiControl();
-		bottomBar.position = new Vector(0, 590);
-		bottomBar.extent = new Vector(640, 200);
-		bottomBar.horizSizing = Width;
-		bottomBar.vertSizing = Bottom;
-		innerCtrl.addChild(bottomBar);
-
-		var backButton = new GuiXboxButton("Ok", 160);
-		backButton.position = new Vector(960, 0);
-		backButton.vertSizing = Bottom;
-		backButton.horizSizing = Right;
-		backButton.gamepadAccelerator = [Settings.gamepadSettings.ok];
-		backButton.accelerators = [hxd.Key.ENTER];
-		if (pauseGui)
-			backButton.pressedAction = (e) -> {
-				Settings.applySettings();
-				MarbleGame.canvas.popDialog(this);
-				MarbleGame.canvas.pushDialog(new InputSelectGui(true));
-			}
-		else
-			backButton.pressedAction = (e) -> {
-				Settings.applySettings();
-				MarbleGame.canvas.setContent(new InputSelectGui());
-			};
-		bottomBar.addChild(backButton);
-
-		if (!pauseGui) {
-			var ctrlButton = new GuiXboxButton("Edit Controls", 220);
-			ctrlButton.position = new Vector(750, 0);
-			ctrlButton.vertSizing = Bottom;
-			ctrlButton.horizSizing = Right;
-			ctrlButton.gamepadAccelerator = [Settings.gamepadSettings.alt2];
-			ctrlButton.pressedAction = (e) -> {
+		var bottomBar = new BottomNavBar({
+			aClick: () -> {
+				if (pauseGui) {
+					Settings.applySettings();
+					MarbleGame.canvas.popDialog(this);
+					MarbleGame.canvas.pushDialog(new InputSelectGui(true));
+				} else {
+					Settings.applySettings();
+					MarbleGame.canvas.setContent(new InputSelectGui());
+				};
+			},
+			y: !pauseGui ? "Edit Controls" : null,
+			yClick: !pauseGui ? () -> {
 				MarbleGame.canvas.setContent(new TouchCtrlsEditGui(pauseGui));
-			}
-			bottomBar.addChild(ctrlButton);
-		}
+			} : null
+		});
+		innerCtrl.addChild(bottomBar);
 	}
 
 	override function onResize(width:Int, height:Int) {

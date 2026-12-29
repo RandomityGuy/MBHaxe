@@ -124,90 +124,70 @@ class MPServerListGui extends GuiImage {
 			});
 		});
 
-		var bottomBar = new GuiControl();
-		bottomBar.position = new Vector(0, 590);
-		bottomBar.extent = new Vector(640, 200);
-		bottomBar.horizSizing = Width;
-		bottomBar.vertSizing = Bottom;
-		innerCtrl.addChild(bottomBar);
-
-		var backButton = new GuiXboxButton("Back", 160);
-		backButton.position = new Vector(400, 0);
-		backButton.vertSizing = Bottom;
-		backButton.horizSizing = Right;
-		backButton.gamepadAccelerator = [Settings.gamepadSettings.back];
-		backButton.accelerators = [hxd.Key.ESCAPE, hxd.Key.BACKSPACE];
-		backButton.pressedAction = (e) -> MarbleGame.canvas.setContent(new MainMenuGui());
-		bottomBar.addChild(backButton);
-
 		var refreshing = false;
 
-		var refreshButton = new GuiXboxButton("Refresh", 220);
-		refreshButton.position = new Vector(750, 0);
-		refreshButton.vertSizing = Bottom;
-		refreshButton.horizSizing = Right;
-		refreshButton.pressedAction = (e) -> {
-			if (refreshing)
-				return;
-			refreshing = true;
-			serverListStatusText.text.visible = true;
-			serverListStatusText.text.text = "Searching for matches...";
-			MasterServerClient.connectToMasterServer(() -> {
-				MasterServerClient.instance.getServerList((servers) -> {
-					ourServerList = servers;
-					updateServerListDisplay();
-					refreshing = false;
-
-					if (ourServerList.length == 0) {
-						serverListStatusText.text.visible = true;
-						serverListStatusText.text.text = "No matches found, you should start a match for others.";
-					} else {
-						serverListStatusText.text.visible = false;
+		var bottomBar = new BottomNavBar({
+			a: "Join",
+			aClick: () -> {
+				if (curSelection != -1) {
+					var selectedServerVersion = ourServerList[curSelection].version;
+					if (selectedServerVersion != MarbleGame.currentVersion) {
+						var pup = new MessageBoxOkDlg("You are using a different version of the game than the server. Please update your game.");
+						MarbleGame.canvas.pushDialog(pup);
+						return;
 					}
-				});
-			}, () -> {
-				refreshing = false;
-				serverListStatusText.text.visible = true;
-				serverListStatusText.text.text = "Failed to connect to master server.";
-			});
-		}
-		bottomBar.addChild(refreshButton);
 
-		var nextButton = new GuiXboxButton("Join", 160);
-		nextButton.position = new Vector(960, 0);
-		nextButton.vertSizing = Bottom;
-		nextButton.horizSizing = Right;
-		nextButton.accelerators = [hxd.Key.ENTER];
-		nextButton.gamepadAccelerator = [Settings.gamepadSettings.alt1];
-		nextButton.pressedAction = (e) -> {
-			if (curSelection != -1) {
-				var selectedServerVersion = ourServerList[curSelection].version;
-				if (selectedServerVersion != MarbleGame.currentVersion) {
-					var pup = new MessageBoxOkDlg("You are using a different version of the game than the server. Please update your game.");
-					MarbleGame.canvas.pushDialog(pup);
-					return;
-				}
-
-				MarbleGame.canvas.setContent(new MultiplayerLoadingGui("Connecting"));
-				var failed = true;
-				haxe.Timer.delay(() -> {
-					if (failed) {
-						if (MarbleGame.canvas.content is MultiplayerLoadingGui) {
-							var loadGui:MultiplayerLoadingGui = cast MarbleGame.canvas.content;
-							if (loadGui != null) {
-								loadGui.setErrorStatus("Failed to connect to server. Please try again.");
-								Net.disconnect();
+					MarbleGame.canvas.setContent(new MultiplayerLoadingGui("Connecting"));
+					var failed = true;
+					haxe.Timer.delay(() -> {
+						if (failed) {
+							if (MarbleGame.canvas.content is MultiplayerLoadingGui) {
+								var loadGui:MultiplayerLoadingGui = cast MarbleGame.canvas.content;
+								if (loadGui != null) {
+									loadGui.setErrorStatus("Failed to connect to server. Please try again.");
+									Net.disconnect();
+								}
 							}
 						}
-					}
-				}, 15000);
-				Net.joinServer(ourServerList[curSelection].name, false, () -> {
-					failed = false;
-					Net.remoteServerInfo = ourServerList[curSelection];
+					}, 15000);
+					Net.joinServer(ourServerList[curSelection].name, false, () -> {
+						failed = false;
+						Net.remoteServerInfo = ourServerList[curSelection];
+					});
+				}
+			},
+			bClick: () -> {
+				MarbleGame.canvas.setContent(new MainMenuGui());
+			},
+			y: "Refresh",
+			yClick: () -> {
+				if (refreshing)
+					return;
+				refreshing = true;
+				serverListStatusText.text.visible = true;
+				serverListStatusText.text.text = "Searching for matches...";
+				MasterServerClient.connectToMasterServer(() -> {
+					MasterServerClient.instance.getServerList((servers) -> {
+						ourServerList = servers;
+						updateServerListDisplay();
+						refreshing = false;
+
+						if (ourServerList.length == 0) {
+							serverListStatusText.text.visible = true;
+							serverListStatusText.text.text = "No matches found, you should start a match for others.";
+						} else {
+							serverListStatusText.text.visible = false;
+						}
+					});
+				}, () -> {
+					refreshing = false;
+					serverListStatusText.text.visible = true;
+					serverListStatusText.text.text = "Failed to connect to master server.";
 				});
 			}
-		};
-		bottomBar.addChild(nextButton);
+		});
+
+		innerCtrl.addChild(bottomBar);
 	}
 
 	override function onResize(width:Int, height:Int) {

@@ -431,7 +431,7 @@ class NetCommands {
 			var gui = MarbleGame.canvas.children[MarbleGame.canvas.children.length - 1];
 			if (gui is EndGameGui) {
 				var egg = cast(gui, EndGameGui);
-				egg.retryFunc(null);
+				egg.retryFunc();
 				world.restartMultiplayerState();
 			}
 		}

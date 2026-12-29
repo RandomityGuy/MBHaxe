@@ -131,37 +131,26 @@ class HelpCreditsGui extends GuiImage {
 		wndTxt.scrollable = true;
 		textCtrl.addChild(wndTxt);
 
-		var bottomBar = new GuiControl();
-		bottomBar.position = new Vector(0, 590);
-		bottomBar.extent = new Vector(640, 200);
-		bottomBar.horizSizing = Width;
-		bottomBar.vertSizing = Bottom;
-		innerCtrl.addChild(bottomBar);
+		var bottomBar = new BottomNavBar({
+			aClick: () -> {
+				if (pauseGui)
+					if (index == 5) {
+						MarbleGame.canvas.popDialog(this);
+						MarbleGame.canvas.pushDialog(new OptionsListGui(true));
+					} else {
+						MarbleGame.canvas.popDialog(this);
+						MarbleGame.canvas.pushDialog(new AboutMenuOptionsGui(true));
+					}
+				else {
+					if (index == 5)
+						MarbleGame.canvas.setContent(new OptionsListGui());
+					else
+						MarbleGame.canvas.setContent(new AboutMenuOptionsGui());
+				}
+			}
+		});
 
-		var backButton = new GuiXboxButton("Ok", 160);
-		backButton.position = new Vector(960, 0);
-		backButton.vertSizing = Bottom;
-		backButton.horizSizing = Right;
-		backButton.gamepadAccelerator = [Settings.gamepadSettings.ok];
-		backButton.accelerators = [hxd.Key.ENTER];
-		if (pauseGui)
-			if (index == 5)
-				backButton.pressedAction = (e) -> {
-					MarbleGame.canvas.popDialog(this);
-					MarbleGame.canvas.pushDialog(new OptionsListGui(true));
-				}
-			else
-				backButton.pressedAction = (e) -> {
-					MarbleGame.canvas.popDialog(this);
-					MarbleGame.canvas.pushDialog(new AboutMenuOptionsGui(true));
-				}
-		else {
-			if (index == 5)
-				backButton.pressedAction = (e) -> MarbleGame.canvas.setContent(new OptionsListGui());
-			else
-				backButton.pressedAction = (e) -> MarbleGame.canvas.setContent(new AboutMenuOptionsGui());
-		}
-		bottomBar.addChild(backButton);
+		innerCtrl.addChild(bottomBar);
 	}
 
 	override function update(dt:Float, mouseState:MouseState) {

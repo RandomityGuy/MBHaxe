@@ -65,27 +65,19 @@ class InputSelectGui extends GuiImage {
 		btnList.addButton(0, 'Gamepad Controls', (e) -> {
 			MarbleGame.canvas.setContent(new ControllerBindingsGui(pauseGui));
 		});
-		var bottomBar = new GuiControl();
-		bottomBar.position = new Vector(0, 590);
-		bottomBar.extent = new Vector(640, 200);
-		bottomBar.horizSizing = Width;
-		bottomBar.vertSizing = Bottom;
-		innerCtrl.addChild(bottomBar);
 
-		var backButton = new GuiXboxButton("Back", 160);
-		backButton.position = new Vector(400, 0);
-		backButton.vertSizing = Bottom;
-		backButton.horizSizing = Right;
-		backButton.gamepadAccelerator = [Settings.gamepadSettings.back];
-		backButton.accelerators = [hxd.Key.ESCAPE, hxd.Key.BACKSPACE];
-		if (pauseGui)
-			backButton.pressedAction = (e) -> {
-				MarbleGame.canvas.popDialog(this);
-				MarbleGame.canvas.pushDialog(new OptionsListGui(pauseGui));
+		var bottomBar = new BottomNavBar({
+			bClick: () -> {
+				if (pauseGui) {
+					MarbleGame.canvas.popDialog(this);
+					MarbleGame.canvas.pushDialog(new OptionsListGui(pauseGui));
+				} else {
+					MarbleGame.canvas.setContent(new OptionsListGui(pauseGui));
+				};
 			}
-		else
-			backButton.pressedAction = (e) -> MarbleGame.canvas.setContent(new OptionsListGui(pauseGui));
-		bottomBar.addChild(backButton);
+		});
+
+		innerCtrl.addChild(bottomBar);
 	}
 
 	override function onResize(width:Int, height:Int) {

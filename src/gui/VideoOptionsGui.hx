@@ -176,31 +176,20 @@ class VideoOptionsGui extends GuiImage {
 			curPixelRatioIndex = 4;
 		pxOpt.setCurrentOption(curPixelRatioIndex);
 
-		var bottomBar = new GuiControl();
-		bottomBar.position = new Vector(0, 590);
-		bottomBar.extent = new Vector(640, 200);
-		bottomBar.horizSizing = Width;
-		bottomBar.vertSizing = Bottom;
-		innerCtrl.addChild(bottomBar);
-
-		var backButton = new GuiXboxButton("Ok", 160);
-		backButton.position = new Vector(960, 0);
-		backButton.vertSizing = Bottom;
-		backButton.horizSizing = Right;
-		backButton.gamepadAccelerator = [Settings.gamepadSettings.ok];
-		backButton.accelerators = [hxd.Key.ENTER];
-		if (pauseGui)
-			backButton.pressedAction = (e) -> {
-				Settings.applySettings();
-				MarbleGame.canvas.popDialog(this);
-				MarbleGame.canvas.pushDialog(new OptionsListGui(true));
+		var bottomBar = new BottomNavBar({
+			aClick: () -> {
+				if (pauseGui) {
+					Settings.applySettings();
+					MarbleGame.canvas.popDialog(this);
+					MarbleGame.canvas.pushDialog(new OptionsListGui(true));
+				} else {
+					Settings.applySettings();
+					MarbleGame.canvas.setContent(new OptionsListGui());
+				};
 			}
-		else
-			backButton.pressedAction = (e) -> {
-				Settings.applySettings();
-				MarbleGame.canvas.setContent(new OptionsListGui());
-			};
-		bottomBar.addChild(backButton);
+		});
+
+		innerCtrl.addChild(bottomBar);
 	}
 
 	override function onResize(width:Int, height:Int) {

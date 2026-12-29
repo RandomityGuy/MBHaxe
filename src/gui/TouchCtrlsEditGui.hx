@@ -49,28 +49,18 @@ class TouchCtrlsEditGui extends GuiImage {
 		rootTitle.text.alpha = 0.5;
 		innerCtrl.addChild(rootTitle);
 
-		var bottomBar = new GuiControl();
-		bottomBar.position = new Vector(0, 590);
-		bottomBar.extent = new Vector(640, 200);
-		bottomBar.horizSizing = Width;
-		bottomBar.vertSizing = Bottom;
+		var bottomBar = new BottomNavBar({
+			a: "Save",
+			aClick: () -> {
+				if (paused) {
+					MarbleGame.canvas.popDialog(this);
+					MarbleGame.canvas.pushDialog(new TouchOptionsGui(true));
+				} else {
+					MarbleGame.canvas.setContent(new TouchOptionsGui());
+				};
+			},
+		});
 		innerCtrl.addChild(bottomBar);
-
-		var nextButton = new GuiXboxButton("Save", 160);
-		nextButton.position = new Vector(960, 100);
-		nextButton.vertSizing = Bottom;
-		nextButton.horizSizing = Right;
-		nextButton.gamepadAccelerator = [Settings.gamepadSettings.ok];
-		nextButton.accelerators = [hxd.Key.ENTER];
-		nextButton.pressedAction = (e) -> {
-			if (paused) {
-				MarbleGame.canvas.popDialog(this);
-				MarbleGame.canvas.pushDialog(new TouchOptionsGui(true));
-			} else {
-				MarbleGame.canvas.setContent(new TouchOptionsGui());
-			}
-		};
-		innerCtrl.addChild(nextButton);
 
 		var joystick = new MovementInputEdit();
 

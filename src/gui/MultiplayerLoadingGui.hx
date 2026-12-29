@@ -12,7 +12,6 @@ class MultiplayerLoadingGui extends GuiImage {
 	var loadText:GuiText;
 	var loadTextBg:GuiText;
 	var loadAnim:GuiLoadAnim;
-	var bottomBar:GuiControl;
 	var innerCtrl:GuiControl;
 	var backButton:GuiXboxButton;
 
@@ -77,25 +76,16 @@ class MultiplayerLoadingGui extends GuiImage {
 		innerCtrl.vertSizing = Height;
 		this.addChild(innerCtrl);
 
-		bottomBar = new GuiControl();
-		bottomBar.position = new Vector(0, 590);
-		bottomBar.extent = new Vector(640, 200);
-		bottomBar.horizSizing = Width;
-		bottomBar.vertSizing = Bottom;
-		innerCtrl.addChild(bottomBar);
-
 		if (showCancel) {
-			backButton = new GuiXboxButton("Cancel", 160);
-			backButton.position = new Vector(960, 0);
-			backButton.vertSizing = Bottom;
-			backButton.horizSizing = Right;
-			backButton.gamepadAccelerator = [Settings.gamepadSettings.ok];
-			backButton.accelerators = [hxd.Key.ENTER];
-			backButton.pressedAction = (e) -> {
-				Net.disconnect();
-				MarbleGame.canvas.setContent(new MultiplayerGui());
-			};
-			bottomBar.addChild(backButton);
+			var bottomBar = new BottomNavBar({
+				a: "Cancel",
+				aClick: () -> {
+					Net.disconnect();
+					MarbleGame.canvas.setContent(new MultiplayerGui());
+				},
+			});
+
+			innerCtrl.addChild(bottomBar);
 		}
 	}
 
