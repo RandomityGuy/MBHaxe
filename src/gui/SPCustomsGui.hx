@@ -22,6 +22,7 @@ class SPCustomsGui extends GuiImage {
 	var serverWnd:GuiImage;
 
 	static var currentScrollPosition:Float = 0;
+	static var currentSelectionIndex:Int = 0;
 
 	#if js
 	var previewTimeoutHandle:Option<Int> = None;
@@ -127,7 +128,6 @@ class SPCustomsGui extends GuiImage {
 		var curMission = ultraMissions[0];
 
 		var customList = new GuiTextListCtrl(arial14, ultraMissions.map(x -> x.title), 0xFFFFFF);
-		var custSelectedIdx = 0;
 		customList.selectedColor = 0xF29515;
 		customList.selectedFillColor = 0x858585;
 		customList.textColor = 0xFFFFFF;
@@ -247,7 +247,7 @@ class SPCustomsGui extends GuiImage {
 
 		function setLevel(idx:Int) {
 			curMission = ultraMissions[idx];
-			custSelectedIdx = idx;
+			currentSelectionIndex = idx;
 			var misPath = 'custom/mbu/${curMission.id}';
 			if (Settings.easterEggs.exists(misPath))
 				eggIcon.bmp.visible = true;
@@ -321,16 +321,20 @@ class SPCustomsGui extends GuiImage {
 		levelSelectOpts.horizSizing = Right;
 		levelSelectOpts.alwaysActive = true;
 		levelSelectOpts.onChangeFunc = setLevel;
-		levelSelectOpts.setCurrentOption(0);
-		setLevel(0);
+		levelSelectOpts.setCurrentOption(currentSelectionIndex);
+		setLevel(currentSelectionIndex);
 		innerCtrl.addChild(levelSelectOpts);
+
+		@:privateAccess customList._prevSelected = currentSelectionIndex;
 
 		customList.onSelectedFunc = (idx) -> {
 			if (idx < 0)
 				idx = 0;
 			setLevel(idx);
 			levelSelectOpts.setCurrentOption(idx);
+			customListScroll.setScrollPercentage(customList.getScrollPercentage());
 			currentScrollPosition = customListScroll.getScrollPercentage();
+			currentSelectionIndex = idx;
 		}
 	}
 
