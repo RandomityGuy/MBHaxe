@@ -102,6 +102,12 @@ class MiscOptionsGui extends GuiImage {
 		}, 0.5, 118);
 		moddedOpt.setCurrentOption(Settings.controlsSettings.moddedController ? 1 : (Settings.controlsSettings.eightWayController ? 2 : 0));
 
+		var uiStyle = optionCollection.addOption(1, "UI Style", ["Auto", "PC", "Console"], (idx) -> {
+			Settings.optionsSettings.uiStyle = idx;
+			return true;
+		}, 0.5, 118);
+		uiStyle.setCurrentOption(Settings.optionsSettings.uiStyle);
+
 		var bottomBar = new BottomNavBar({
 			aClick: () -> {
 				if (pauseGui) {

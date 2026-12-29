@@ -13,6 +13,7 @@ import src.Marbleland;
 import src.MissionList;
 import src.MarbleGame;
 import src.MPCustoms;
+import src.Gamepad;
 
 class MainMenuGui extends GuiImage {
 	var innerCtrl:GuiControl;
@@ -52,11 +53,6 @@ class MainMenuGui extends GuiImage {
 		logo.position = new Vector(200, 50);
 		logo.extent = new Vector(512, 400);
 		innerCtrl.addChild(logo);
-
-		var glogo = new GuiImage(ResourceLoader.getResource('data/ui/g.png', ResourceLoader.getImage, this.imageResources).toTile());
-		glogo.position = new Vector(240, 536);
-		glogo.extent = new Vector(128, 128);
-		innerCtrl.addChild(glogo);
 
 		btnList = new GuiXboxList();
 		btnList.position = new Vector(70 - offsetX, 95);
@@ -147,6 +143,21 @@ class MainMenuGui extends GuiImage {
 			js.Browser.window.open("https://github.com/RandomityGuy/MBHaxe");
 		});
 		#end
+
+		var showConsoleUi = Settings.optionsSettings.uiStyle == 2 || (Settings.optionsSettings.uiStyle == 0 && Gamepad.gamepadConnected);
+
+		if (showConsoleUi) {
+			var bottomBar = new BottomNavBar({
+				a: "Go",
+			});
+
+			innerCtrl.addChild(bottomBar);
+		}
+
+		var glogo = new GuiImage(ResourceLoader.getResource('data/ui/g.png', ResourceLoader.getImage, this.imageResources).toTile());
+		glogo.position = new Vector(240, 536);
+		glogo.extent = new Vector(128, 128);
+		innerCtrl.addChild(glogo);
 
 		function loadButtonImages(path:String) {
 			var normal = ResourceLoader.getResource('${path}_n.png', ResourceLoader.getImage, this.imageResources).toTile();

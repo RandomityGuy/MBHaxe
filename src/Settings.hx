@@ -52,6 +52,7 @@ typedef OptionsSettings = {
 	var huntRandom:Bool;
 	var fastLoad:Bool;
 	var currentView:Int;
+	var uiStyle:Int;
 }
 
 typedef ControlsSettings = {
@@ -152,7 +153,8 @@ class Settings {
 		vsync: false,
 		huntRandom: false,
 		fastLoad: false,
-		currentView: 0
+		currentView: 0,
+		uiStyle: 0
 	};
 
 	public static var controlsSettings:ControlsSettings = {
@@ -567,6 +569,8 @@ class Settings {
 			if (gamepadSettings.outerDeadzone == null) {
 				gamepadSettings.outerDeadzone = 0.9;
 			}
+			if (optionsSettings.uiStyle == null)
+				optionsSettings.uiStyle = 0;
 			#end
 			highscoreName = json.highscoreName;
 			if (highscoreName == null) {

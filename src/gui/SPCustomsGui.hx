@@ -114,7 +114,9 @@ class SPCustomsGui extends GuiImage {
 
 		var ultraMissions = Marbleland.getMissionList(["relevant", "all", "alphabetical"][sortMode]);
 
-		var customListHeader = new GuiMLText(arial14, null);
+		var arial12 = arial14b.toSdfFont(cast 16 * Settings.uiScale, h2d.Font.SDFChannel.MultiChannel);
+
+		var customListHeader = new GuiMLText(arial12, null);
 		customListHeader.position = new Vector(25, 22);
 		customListHeader.extent = new Vector(370, 30);
 		customListHeader.text.text = '<offset value="0">Title</offset><offset value="250">Sort:</offset><offset value="310"><a href="sortChange"><font color="#F29515">Relevant</font></a></offset>';
