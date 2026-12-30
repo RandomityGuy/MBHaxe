@@ -13,7 +13,8 @@ class MultiplayerLoadingGui extends GuiImage {
 	var loadTextBg:GuiText;
 	var loadAnim:GuiLoadAnim;
 	var innerCtrl:GuiControl;
-	var backButton:GuiXboxButton;
+	var bottomBar:BottomNavBar;
+	var errored = false;
 
 	public function new(initialStatus:String, showCancel = true) {
 		var res = ResourceLoader.getImage("data/ui/game/CloudBG.jpg").resource.toTile();
@@ -82,10 +83,11 @@ class MultiplayerLoadingGui extends GuiImage {
 		this.addChild(innerCtrl);
 
 		if (showCancel) {
-			var bottomBar = new BottomNavBar({
+			bottomBar = new BottomNavBar({
 				a: "Cancel",
 				aClick: () -> {
-					Net.disconnect();
+					if (!errored)
+						Net.disconnect();
 					MarbleGame.canvas.setContent(new MultiplayerGui());
 				},
 			});
@@ -103,10 +105,8 @@ class MultiplayerLoadingGui extends GuiImage {
 		loadText.text.text = str;
 		loadTextBg.text.text = str;
 		loadAnim.anim.visible = false;
-		backButton.text.text.text = "Ok";
-		backButton.pressedAction = (e) -> {
-			MarbleGame.canvas.setContent(new MultiplayerGui());
-		};
+		bottomBar.setAText("Ok"); // backButton.text.text.text = "Ok";
+		errored = true;
 
 		MarbleGame.canvas.render(MarbleGame.canvas.scene2d);
 	}

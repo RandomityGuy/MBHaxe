@@ -484,6 +484,7 @@ class MultiplayerLevelSelectGui extends GuiImage {
 					updateLobbyNames();
 				}
 			});
+			innerCtrl.addChild(bottomBar);
 		}
 
 		playSelectedLevel = (missionPath:String) -> {
