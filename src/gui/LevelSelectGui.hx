@@ -91,11 +91,6 @@ class LevelSelectGui extends GuiImage {
 		// 	loadTextBg.text.visible = false;
 		// });
 
-		var domcasual32fontdata = ResourceLoader.getFileEntry("data/font/DomCasualD.fnt");
-		var domcasual32b = new BitmapFont(domcasual32fontdata.entry);
-		@:privateAccess domcasual32b.loader = ResourceLoader.loader;
-		var domcasual32 = domcasual32b.toSdfFont(cast 42 * Settings.uiScale, MultiChannel);
-
 		this.horizSizing = Width;
 		this.vertSizing = Height;
 		this.position = new Vector();
