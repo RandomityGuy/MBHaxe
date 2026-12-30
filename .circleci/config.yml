@@ -484,7 +484,7 @@ jobs:
             name: Zip bundle
             command: |
               cd ~/project
-              7z a MBHaxe-Ultra-Win.zip release/
+              7z a MBHaxe-Ultra-Win.zip "release/*"
 
         - run:
             name: Upload to Artifact Storage
