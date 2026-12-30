@@ -277,10 +277,30 @@ class GuiTextListCtrl extends GuiControl {
 
 	public function getScrollPercentage() {
 		var viewportHeight = this.getHitTestRect().extent.y;
-		var scrollRange = this.calculateFullHeight() - viewportHeight;
+		var fullHeight = this.calculateFullHeight();
+		var scrollRange = fullHeight - viewportHeight;
 		if (scrollRange <= 0)
 			return 0.0;
-		return Math.max(0, Math.min(1, this.scroll / scrollRange));
+
+		var uiScale = Settings.uiScale;
+		var scrollExtentY = viewportHeight - 34 * uiScale;
+		var scrollBarDenom = fullHeight * uiScale - 34 * uiScale;
+		if (scrollExtentY <= 0 || scrollBarDenom <= 0)
+			return Math.max(0, Math.min(1, this.scroll / scrollRange));
+
+		var scrollBarYSize = scrollExtentY * scrollExtentY / scrollBarDenom;
+		var maxParentScrollY = scrollExtentY - scrollBarYSize * uiScale;
+		if (maxParentScrollY <= 0)
+			return Math.max(0, Math.min(1, this.scroll / scrollRange));
+
+		var maxChildScroll = maxParentScrollY * fullHeight / viewportHeight;
+		if (maxChildScroll <= 0)
+			return 0.0;
+
+		var maxParentScrollYClamped = viewportHeight - viewportHeight * viewportHeight / fullHeight;
+		var maxScrollPercentage = maxParentScrollYClamped / maxParentScrollY;
+
+		return Math.max(0, Math.min(maxScrollPercentage, this.scroll / maxChildScroll));
 	}
 
 	public override function update(dt:Float, mouseState:MouseState) {
