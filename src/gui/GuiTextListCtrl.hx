@@ -276,7 +276,7 @@ class GuiTextListCtrl extends GuiControl {
 	}
 
 	public function getScrollPercentage() {
-		var viewportHeight = this.getHitTestRect(false).extent.y;
+		var viewportHeight = this.getHitTestRect().extent.y;
 		var scrollRange = this.calculateFullHeight() - viewportHeight;
 		if (scrollRange <= 0)
 			return 0.0;

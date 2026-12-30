@@ -36,7 +36,6 @@ class BottomNavBar extends GuiControl {
 		this.extent = new Vector(640, 200);
 		this.horizSizing = Width;
 		this.vertSizing = Bottom;
-		this.clipChildren = false;
 
 		var showConsoleUi = Settings.optionsSettings.uiStyle == 2 || (Settings.optionsSettings.uiStyle == 0 && Gamepad.gamepadConnected);
 
