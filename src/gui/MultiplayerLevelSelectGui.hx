@@ -19,6 +19,7 @@ import src.Settings;
 import src.MissionList;
 import src.MPCustoms;
 import src.Console;
+import src.Marbleland;
 
 class MultiplayerLevelSelectGui extends GuiImage {
 	static var currentSelectionStatic:Int = 0;
@@ -40,6 +41,13 @@ class MultiplayerLevelSelectGui extends GuiImage {
 	static var custPath:String;
 
 	var showingCustoms = false;
+
+	#if js
+	var previewTimeoutHandle:Option<Int> = None;
+	#end
+	#if hl
+	var previewToken:Int = 0;
+	#end
 
 	public function new(isHost:Bool) {
 		var res = ResourceLoader.getImage("data/ui/game/CloudBG.jpg").resource.toTile();
@@ -241,12 +249,50 @@ class MultiplayerLevelSelectGui extends GuiImage {
 		custWnd.horizSizing = Right;
 		custWnd.vertSizing = Bottom;
 		custWnd.position = new Vector(330, 58);
-		custWnd.extent = new Vector(640, 330);
+		custWnd.extent = new Vector(500, 380);
+
+		var previewWnd = new GuiImage(ResourceLoader.getResource("data/ui/xbox/helpWindow.png", ResourceLoader.getImage, this.imageResources).toTile());
+		previewWnd.horizSizing = Right;
+		previewWnd.vertSizing = Bottom;
+		previewWnd.position = new Vector(830, 58);
+		previewWnd.extent = new Vector(300, 250);
+
+		var temprev = new hxd.BitmapData(1, 1);
+		temprev.setPixel(0, 0, 0);
+		var tmpprevtile = h2d.Tile.fromBitmap(temprev);
+
+		var pmPreview = new GuiImage(tmpprevtile);
+		pmPreview.position = new Vector(15, 16);
+		pmPreview.extent = new Vector(270, 164); // 256, 194
+
+		previewWnd.addChild(pmPreview);
+
+		var authorText = new GuiMLText(arial14, null);
+		authorText.position = new Vector(15, 183);
+		authorText.extent = new Vector(270, 75);
+		previewWnd.addChild(authorText);
+
+		var descWnd = new GuiImage(ResourceLoader.getResource("data/ui/xbox/helpWindow.png", ResourceLoader.getImage, this.imageResources).toTile());
+		descWnd.horizSizing = Right;
+		descWnd.vertSizing = Bottom;
+		descWnd.position = new Vector(830, 308);
+		descWnd.extent = new Vector(300, 130);
+
+		var descText = new GuiMLText(arial14, null);
+		descText.position = new Vector(15, 16);
+		descText.extent = new Vector(270, 75);
+		descWnd.addChild(descText);
+
+		var customListHeader = new GuiMLText(arial12, null);
+		customListHeader.position = new Vector(25, 22);
+		customListHeader.extent = new Vector(370, 30);
+		customListHeader.text.text = 'Title';
+		custWnd.addChild(customListHeader);
 
 		var customListScroll = new GuiConsoleScrollCtrl(ResourceLoader.getResource("data/ui/common/osxscroll.png", ResourceLoader.getImage, this.imageResources)
 			.toTile());
-		customListScroll.position = new Vector(25, 22);
-		customListScroll.extent = new Vector(600, 280);
+		customListScroll.position = new Vector(25, 42);
+		customListScroll.extent = new Vector(460, 310);
 		customListScroll.scrollToBottom = false;
 		custWnd.addChild(customListScroll);
 
@@ -257,13 +303,54 @@ class MultiplayerLevelSelectGui extends GuiImage {
 		customList.selectedFillColor = 0x858585;
 		customList.textColor = 0xFFFFFF;
 		customList.position = new Vector(0, 0);
-		customList.extent = new Vector(550, 2880);
+		customList.extent = new Vector(440, 2880);
 		customList.scrollable = true;
 		customList.onSelectedFunc = (idx) -> {
 			NetCommands.setLobbyCustLevelName(MPCustoms.missionList[idx].path);
 			custSelected = true;
 			custPath = MPCustoms.missionList[idx].path;
 			updateLobbyNames();
+
+			if (Net.isHost) {
+				var mis = Marbleland.missions.get(MPCustoms.missionList[idx].id);
+				descText.text.text = StringTools.htmlEscape(mis.description);
+				authorText.text.text = "By " + StringTools.htmlEscape(mis.artist);
+
+				#if js
+				switch (previewTimeoutHandle) {
+					case None:
+						previewTimeoutHandle = Some(js.Browser.window.setTimeout(() -> {
+							var prevpath = mis.getPreviewImage(prevImg -> {
+								pmPreview.bmp.tile = prevImg;
+							});
+							if (prevpath != pmPreview.bmp.tile.getTexture().name) {
+								pmPreview.bmp.tile = tmpprevtile;
+							}
+						}, 75));
+					case Some(previewTimeoutHandle_id):
+						js.Browser.window.clearTimeout(previewTimeoutHandle_id);
+						previewTimeoutHandle = Some(js.Browser.window.setTimeout(() -> {
+							var prevpath = mis.getPreviewImage(prevImg -> {
+								pmPreview.bmp.tile = prevImg;
+							});
+							if (prevpath != pmPreview.bmp.tile.getTexture().name) {
+								pmPreview.bmp.tile = tmpprevtile;
+							}
+						}, 75));
+				}
+				#end
+				#if hl
+				var pTok = previewToken++;
+				var prevpath = mis.getPreviewImage(prevImg -> {
+					if (pTok + 1 != previewToken)
+						return;
+					pmPreview.bmp.tile = prevImg;
+				}); // Shit be sync
+				if (prevpath != pmPreview.bmp.tile.getTexture().name) {
+					pmPreview.bmp.tile = tmpprevtile;
+				}
+				#end
+			}
 		}
 		customListScroll.addChild(customList);
 		customListScroll.setScrollMax(customList.calculateFullHeight());
@@ -335,6 +422,8 @@ class MultiplayerLevelSelectGui extends GuiImage {
 					if (showingCustoms) {
 						innerCtrl.removeChild(playerWnd);
 						innerCtrl.addChild(custWnd);
+						innerCtrl.addChild(descWnd);
+						innerCtrl.addChild(previewWnd);
 						if (showingOptions) {
 							showingOptions = false;
 							innerCtrl.removeChild(optionsCollection);
@@ -342,6 +431,8 @@ class MultiplayerLevelSelectGui extends GuiImage {
 					} else {
 						innerCtrl.addChild(playerWnd);
 						innerCtrl.removeChild(custWnd);
+						innerCtrl.removeChild(descWnd);
+						innerCtrl.removeChild(previewWnd);
 						updateLobbyNames();
 					}
 					MarbleGame.canvas.render(MarbleGame.canvas.scene2d);

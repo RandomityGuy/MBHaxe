@@ -179,6 +179,8 @@ class LeaderboardsGui extends GuiImage {
 		var currentMission:Mission = null;
 		if (levelSelectDifficulty != "customs")
 			currentMission = allMissions[actualIndex];
+		else
+			currentMission = Marbleland.missions.get(index);
 
 		var scoreTok = 0;
 
@@ -190,8 +192,8 @@ class LeaderboardsGui extends GuiImage {
 				var scoreTexts = [];
 				var i = 1;
 
-				var isHuntScore = levelSelectDifficulty != "customs" ? currentMission.difficultyIndex == 3 : Marbleland.missions.get(index)
-					.customSource == "MPCustoms";
+				var isHuntScore = levelSelectDifficulty != "customs" ? currentMission.difficultyIndex == 3 : (currentMission.customSource == "MPCustoms"
+					|| currentMission.gameMode == "scrum");
 
 				for (score in scoreList) {
 					var scoreText = '<offset value="10">${i}. </offset>
