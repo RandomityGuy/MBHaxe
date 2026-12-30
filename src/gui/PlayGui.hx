@@ -166,6 +166,7 @@ class PlayGui {
 		playGuiCtrlOuter.extent = new Vector(640, 480);
 		playGuiCtrlOuter.horizSizing = Width;
 		playGuiCtrlOuter.vertSizing = Height;
+		playGuiCtrlOuter.respectSafeArea = true;
 
 		var safeVerMargin = 1 + (scene2d.height * 0.15) / 2;
 		var safeHorMargin = 1 + (scene2d.width * 0.15) / 2;

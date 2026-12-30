@@ -236,6 +236,28 @@ class Settings {
 
 	public static var zoomRatio = 1.0;
 
+	// Safe area insets
+	public static var safeAreaLeft = 0.0;
+	public static var safeAreaTop = 0.0;
+	public static var safeAreaRight = 0.0;
+	public static var safeAreaBottom = 0.0;
+
+	static var lastSafeInsetsVersion = -1;
+
+	public static function updateSafeArea(force:Bool = false) {
+		#if android
+		var version = get_safe_insets_version();
+		if (!force && version == lastSafeInsetsVersion)
+			return;
+		lastSafeInsetsVersion = version;
+		var z = zoomRatio > 0 ? zoomRatio : 1.0;
+		safeAreaLeft = get_safe_inset_left() / z;
+		safeAreaTop = get_safe_inset_top() / z;
+		safeAreaRight = get_safe_inset_right() / z;
+		safeAreaBottom = get_safe_inset_bottom() / z;
+		#end
+	}
+
 	public static var isTouch:Option<Bool> = Option.None;
 
 	#if hl
@@ -261,6 +283,26 @@ class Settings {
 
 	@:hlNative static function get_storage_path():hl.Bytes {
 		return null;
+	}
+
+	@:hlNative static function get_safe_inset_left():Int {
+		return 0;
+	}
+
+	@:hlNative static function get_safe_inset_top():Int {
+		return 0;
+	}
+
+	@:hlNative static function get_safe_inset_right():Int {
+		return 0;
+	}
+
+	@:hlNative static function get_safe_inset_bottom():Int {
+		return 0;
+	}
+
+	@:hlNative static function get_safe_insets_version():Int {
+		return 0;
 	}
 
 	@:hlNative public static function open_web_url(url:String):Void {}
@@ -599,6 +641,7 @@ class Settings {
 		// Window.getInstance().displayMode = optionsSettings.isFullScreen ? FullscreenResize : Windowed;
 		var zoomRatio = Math.min(Window.getInstance().height, Window.getInstance().width) / 700;
 		Settings.zoomRatio = zoomRatio;
+		updateSafeArea(true);
 		#if hl
 		Settings.optionsSettings.screenWidth = cast wnd.width;
 		Settings.optionsSettings.screenHeight = cast wnd.height;
@@ -633,6 +676,9 @@ class Settings {
 			#if (android || ios)
 			var zoomRatio = Window.getInstance().height / 700;
 			Settings.zoomRatio = zoomRatio;
+			#end
+			#if android
+			updateSafeArea(true);
 			#end
 			#if ios
 			Settings.optionsSettings.screenWidth = Std.int(wnd.width / zoomRatio);
