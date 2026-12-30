@@ -10,7 +10,7 @@
   <Identity
     Name="mbhaxe"
     Publisher="CN=dlw"
-    Version="1.2.3.0" />
+    Version="1.4.3.0" />
 
   <mp:PhoneIdentity PhoneProductId="5a528e66-e0fc-43fb-b377-ce0b1bb0d3e8"
     PhonePublisherId="00000000-0000-0000-0000-000000000000" />
