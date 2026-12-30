@@ -25,7 +25,7 @@ class SPCustomsGui extends GuiImage {
 	static var currentSelectionIndex:Int = 0;
 
 	#if js
-	var previewTimeoutHandle:Option<Int> = None;
+	var previewTimeoutHandle:haxe.ds.Option<Int> = None;
 	#end
 	#if hl
 	var previewToken:Int = 0;
@@ -261,7 +261,7 @@ class SPCustomsGui extends GuiImage {
 			switch (previewTimeoutHandle) {
 				case None:
 					previewTimeoutHandle = Some(js.Browser.window.setTimeout(() -> {
-						var prevpath = currentMission.getPreviewImage(prevImg -> {
+						var prevpath = curMission.getPreviewImage(prevImg -> {
 							pmPreview.bmp.tile = prevImg;
 						});
 						if (prevpath != pmPreview.bmp.tile.getTexture().name) {
@@ -271,7 +271,7 @@ class SPCustomsGui extends GuiImage {
 				case Some(previewTimeoutHandle_id):
 					js.Browser.window.clearTimeout(previewTimeoutHandle_id);
 					previewTimeoutHandle = Some(js.Browser.window.setTimeout(() -> {
-						var prevpath = currentMission.getPreviewImage(prevImg -> {
+						var prevpath = curMission.getPreviewImage(prevImg -> {
 							pmPreview.bmp.tile = prevImg;
 						});
 						if (prevpath != pmPreview.bmp.tile.getTexture().name) {

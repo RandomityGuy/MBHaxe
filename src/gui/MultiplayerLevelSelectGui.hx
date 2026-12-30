@@ -43,7 +43,7 @@ class MultiplayerLevelSelectGui extends GuiImage {
 	var showingCustoms = false;
 
 	#if js
-	var previewTimeoutHandle:Option<Int> = None;
+	var previewTimeoutHandle:haxe.ds.Option<Int> = None;
 	#end
 	#if hl
 	var previewToken:Int = 0;
