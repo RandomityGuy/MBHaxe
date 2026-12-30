@@ -92,7 +92,7 @@ class Glass extends DtsObject {
 		// refractPass.blendOp = Add;
 		// refractPass.blendAlphaOp = Add;
 		refractPass.blend(One, Zero); // disable blend
-		refractPass.depthWrite = true;
+		refractPass.depthWrite = false;
 		refractPass.depthTest = LessEqual;
 		material.addPass(refractPass);
 	}
