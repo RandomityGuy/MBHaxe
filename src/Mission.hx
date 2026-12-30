@@ -52,6 +52,7 @@ class Mission {
 	public var customSource:String; // Marbleland or MPCustom
 	public var gameMode:String;
 	public var curationScore:Int;
+	public var thumbnailLink:String;
 
 	#if hl
 	public var addedAt:haxe.Int64;
@@ -238,6 +239,27 @@ class Mission {
 						img.setPixel(0, 0, 0);
 						onLoaded(Tile.fromBitmap(img));
 					}
+				});
+			}
+			if (this.customSource == "MPCustoms" && this.thumbnailLink != null && this.thumbnailLink != "") {
+				if (_previewRequest != null #if sys && !_previewRequest.fulfilled #end) {
+					Http.cancel(_previewRequest); // Cancel the previous request to save dequeing
+				}
+				if (_previewCache.exists(this)) {
+					var t = _previewCache.get(this);
+					onLoaded(t);
+					return t.getTexture().name;
+				}
+				_previewRequest = Http.get(this.thumbnailLink, (imageBytes) -> {
+					var im = new Image(new hxd.fs.BytesFileSystem.BytesFileEntry('${id}.png', imageBytes));
+					var t = im.toTile();
+					_previewCache.set(this, t);
+					onLoaded(t);
+				}, (e) -> {
+					Console.error("Preview image not found for " + this.path);
+					var img = new BitmapData(1, 1);
+					img.setPixel(0, 0, 0);
+					onLoaded(Tile.fromBitmap(img));
 				});
 			}
 

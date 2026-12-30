@@ -140,6 +140,8 @@ class SPCustomsGui extends GuiImage {
 		customListScroll.setScrollMax(customList.calculateFullHeight());
 		customListScroll.setScrollPercentage(currentScrollPosition);
 
+		var levelSelectOpts = new GuiXboxOptionsList(6, "Level", ultraMissions.map(x -> x.title));
+
 		cycleSorting = () -> {
 			sortMode = (sortMode + 1) % 3;
 			ultraMissions = Marbleland.getMissionList(["relevant", "all", "alphabetical"][sortMode]);
@@ -151,6 +153,7 @@ class SPCustomsGui extends GuiImage {
 			customList.setTexts(ultraMissions.map(x -> x.title));
 			customListScroll.setScrollMax(customList.calculateFullHeight());
 			customListScroll.setScrollPercentage(currentScrollPosition);
+			levelSelectOpts.setOptions(ultraMissions.map(x -> x.title));
 		}
 
 		customListHeader.text.onHyperlink = (link) -> {
@@ -291,7 +294,6 @@ class SPCustomsGui extends GuiImage {
 			return true;
 		}
 
-		var levelSelectOpts = new GuiXboxOptionsList(6, "Level", ultraMissions.map(x -> x.title));
 		levelSelectOpts.position = new Vector(380, 435);
 		levelSelectOpts.extent = new Vector(815, 94);
 		levelSelectOpts.vertSizing = Bottom;

@@ -257,4 +257,8 @@ class GuiXboxOptionsList extends GuiControl {
 		currentOption = opt;
 		optionText.text.text = options[currentOption];
 	}
+
+	public function setOptions(options:Array<String>) {
+		this.options = options;
+	}
 }

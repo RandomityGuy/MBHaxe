@@ -21,6 +21,13 @@ typedef MPCustomEntry = {
 	title:String,
 	id:Int,
 	?gameMode:String,
+	#if hl
+	?addedAt:haxe.Int64,
+	#end
+	#if js
+	?addedAt:Int,
+	#end
+	?thumbnailLink:String
 };
 
 class MPCustoms {
@@ -56,6 +63,8 @@ class MPCustoms {
 					mission.game = 'ultra';
 					mission.isClaMission = true;
 					mission.customSource = "MPCustoms";
+					mission.addedAt = mis.addedAt ?? 0;
+					mission.thumbnailLink = mis.thumbnailLink;
 
 					Marbleland.ultraMissions.push(mission);
 					Marbleland.missions.set(mission.id, mission);
