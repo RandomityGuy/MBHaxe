@@ -55,6 +55,8 @@ class Glass extends DtsObject {
 		normalTex.wrap = Repeat;
 		normalTex.mipMap = Linear;
 
+		var trivialShader = new shaders.TrivialMaterial(diffuseTex);
+
 		shader = new shaders.RefractMaterial(refractTex, normalTex, 12, new h3d.Vector(1, 1, 1, 1), 1);
 		shader.refractMap = src.Renderer.getSfxBuffer();
 
@@ -66,8 +68,9 @@ class Glass extends DtsObject {
 		material.texture = diffuseTex;
 		var dtsshader = material.mainPass.getShader(shaders.DtsTexture);
 		if (dtsshader != null)
-			dtsshader.texture = diffuseTex;
+			material.mainPass.removeShader(dtsshader);
 		material.mainPass.removeShader(material.textureShader);
+		material.mainPass.addShader(trivialShader);
 		material.mainPass.setBlendMode(Alpha);
 		material.mainPass.enableLights = false;
 		material.mainPass.depthWrite = false;
@@ -80,9 +83,6 @@ class Glass extends DtsObject {
 		dtsshader = refractPass.getShader(shaders.DtsTexture);
 		if (dtsshader != null)
 			refractPass.removeShader(dtsshader);
-		var textureShader = refractPass.getShader(h3d.shader.Texture);
-		if (textureShader != null)
-			refractPass.removeShader(textureShader);
 		refractPass.enableLights = false;
 
 		// refractPass.blendSrc = One;
@@ -92,7 +92,7 @@ class Glass extends DtsObject {
 		// refractPass.blendOp = Add;
 		// refractPass.blendAlphaOp = Add;
 		refractPass.blend(One, Zero); // disable blend
-		refractPass.depthWrite = false;
+		refractPass.depthWrite = true;
 		refractPass.depthTest = LessEqual;
 		material.addPass(refractPass);
 	}

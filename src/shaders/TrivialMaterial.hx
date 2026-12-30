@@ -23,7 +23,7 @@ class TrivialMaterial extends hxsl.Shader {
 		function fragment() {
 			// Diffuse part
 			var diffuse = diffuseMap.get(calculatedUV);
-			pixelColor = diffuse * vec4(1.08, 1.03, 0.90, 1);
+			pixelColor = diffuse;
 		}
 	}
 
