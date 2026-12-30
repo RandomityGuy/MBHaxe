@@ -1,3 +1,14 @@
+# 1.4.3
+This release brings the following improvements:
+- Added support for the original game's navigation UI style, can be changed in the Misc Options menu.
+- Improved the Custom Level Select to show level icon and description, and add sorting.
+- Improved the game's graphics to resemble the original more accurately.
+- Added true full-screen support for notched displays for android.
+- Fixed some stability and connectivity issues with Multiplayer.
+- Fixed timing of moving platforms for Marbleland sourced levels.
+- Fixed certain types of triggers having an incorrect bounding box.
+- Fixed issues with selection persistance on the Custom Level Select.
+
 # 1.4.2
 This release fixes the following issues:
 - Increased the effectiveness of blast on the soccer ball.
