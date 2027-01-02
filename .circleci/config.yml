@@ -645,7 +645,7 @@ jobs:
               ldconfig -p | grep "^\s*$1\b" | awk '{print $NF}' | head -n 1
             }
             
-            for soname in libSDL2-2.0.so.0 libopenal.so.1 libuv.so.1 libturbojpeg.so.0; do
+            for soname in libSDL2-2.0.so.0 libopenal.so.1 libuv.so.1 libturbojpeg.so.0 libssl.so.1.1 libcrypto.so.1.1; do
               path="$(get_lib "$soname" || true)"
               if [ -n "$path" ]; then
                 cp -L "$path" "$DIST/$soname"
